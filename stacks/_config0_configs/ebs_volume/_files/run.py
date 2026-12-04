@@ -54,9 +54,6 @@ def _determine_avail_zone(stack):
 
 def run(stackargs):
 
-    stackargs["add_cluster"] = False
-    stackargs["add_instance"] = False
-
     # instantiate authoring stack
     stack = newStack(stackargs)
 
@@ -77,11 +74,11 @@ def run(stackargs):
 
     stack.parse.add_optional(key="hostname",
                              default="null",
-                             types="str,db")
+                             types="str")
 
     stack.parse.add_optional(key="instance_id",
                              default="null",
-                             types="str,db")
+                             types="str")
 
     stack.parse.add_optional(key="aws_default_region",
                              default="eu-west-1",

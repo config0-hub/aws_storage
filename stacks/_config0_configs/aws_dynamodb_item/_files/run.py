@@ -59,7 +59,7 @@ def run(stackargs):
     tf = TFConstructor(stack=stack,
                        execgroup_name=stack.tf_execgroup.name,
                        provider="aws",
-                       resource_name=stack.table_name,
+                       resource_name=f"{stack.table_name}-{stack.schedule_id}",
                        resource_type="db_item")
 
     tf.include(values={

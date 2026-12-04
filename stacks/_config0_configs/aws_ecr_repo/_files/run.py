@@ -19,18 +19,19 @@ import os
 
 import boto3
 
+from config0_publisher.cloud.aws.xe_engine import target_creds_for_sops
 from config0_publisher.terraform import TFConstructor
 
 
-def get_ecr_repo(stack):
+def _get_ecr_repo(stack):
 
-    # try to retrieve assume creds for users if needed
-    if "OVERIDE_AWS_CREDS" in os.environ:
-        inputargs = stack.b64_decode(os.environ["OVERIDE_AWS_CREDS"])
-        inputargs["region_name"] = stack.aws_default_region
-        ecr_client = boto3.client('ecr', **inputargs)
-    else:
-        ecr_client = boto3.client('ecr', region_name=stack.aws_default_region)
+    creds = target_creds_for_sops()
+    ecr_client = boto3.client(
+        'ecr', region_name=stack.aws_default_region,
+        aws_access_key_id=creds["AWS_ACCESS_KEY_ID"],
+        aws_secret_access_key=creds["AWS_SECRET_ACCESS_KEY"],
+        aws_session_token=creds["AWS_SESSION_TOKEN"],
+    )
 
     try:
         response = ecr_client.describe_repositories(repositoryNames=[stack.ecr_repo])
@@ -81,10 +82,11 @@ def run(stackargs):
     stack.init_substacks()
 
     # Check if ECR repo exists and is in Config0 db
-    _repo = stack.check_resource(
+    _repo = stack.get_resource(
             name=stack.ecr_repo,
             resource_type="ecr_repo",
-            provider="aws"
+            provider="aws",
+            match={"aws_account_id": os.environ["TARGET_AWS_ACCOUNT"]}
     )
 
     if _repo:
@@ -99,7 +101,7 @@ def run(stackargs):
         return stack.get_results()
 
     # Check if ECR repo exists in AWS but is not in Config0 db
-    values = get_ecr_repo(stack)
+    values = _get_ecr_repo(stack)
 
     if values:
         inputargs = {
@@ -113,19 +115,17 @@ def run(stackargs):
                 "provider": "aws",
                 "source_method": "manual",
                 "resource_type": "ecr_repo",
+                "aws_account_id": os.environ["TARGET_AWS_ACCOUNT"],
                 })
 
         _id = stack.get_hash_object(values)
         values["_id"] = _id
         values["id"] = _id
 
-        # Resource identity stays in values. The order takes its cluster and
-        # instance from the stack, not from caller keywords.
-        inputargs = {"schedule_id": stack.schedule_id, "values": values}
-        human_description = f'Adding resource_type "{values["resource_type"]}" id "{_id}"'
-        inputargs["human_description"] = human_description
-
-        stack.add_resource(**inputargs)
+        # ECR repo already exists in AWS but not in the Config0 db: record it
+        # INLINE. Nothing is created, so this emits NO order.
+        # record_resource preserves the caller-computed _id (get_hash_object).
+        stack.record_resource(values=values)
 
         return stack.get_results()
 

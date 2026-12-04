@@ -57,7 +57,7 @@ def run(stackargs):
                              types="str")
 
     stack.parse.add_optional(key="device_name",
-                             tags="tfvars,db,resource",
+                             tags="tfvar,db,resource",
                              default="/dev/xvdc",
                              types="str")
 

@@ -34,7 +34,6 @@ module "ecr" {
 | aws_default_region | The AWS region where resources will be created | `string` | `"us-east-1"` | no |
 | ecr_repo | Name of the ECR repository to create | `string` | n/a | yes |
 | image_tag_mutability | The tag mutability setting for the repository. Valid values are MUTABLE or IMMUTABLE | `string` | `"MUTABLE"` | no |
-| image_scanning_configuration | Configuration block that defines image scanning configuration for the repository | `map` | `{}` | no |
 | tags | A map of tags to assign to the ECR repository | `map(string)` | `{}` | no |
 | scan_on_push | Indicates whether images are scanned after being pushed to the repository | `bool` | `true` | no |
 | cloud_tags | Additional tags as a map | `map(string)` | `{}` | no |

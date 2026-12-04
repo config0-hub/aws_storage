@@ -15,12 +15,6 @@ variable "image_tag_mutability" {
   default     = "MUTABLE"
 }
 
-variable "image_scanning_configuration" {
-  description = "Configuration block that defines image scanning configuration for the repository"
-  type        = map(string)
-  default     = {}
-}
-
 variable "tags" {
   description = "A map of tags to assign to the ECR repository"
   type        = map(string)
