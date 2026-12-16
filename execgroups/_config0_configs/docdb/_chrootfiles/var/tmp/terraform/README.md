@@ -48,7 +48,7 @@ module "docdb" {
 | master_username | Username for the master DB user | `string` | n/a | yes |
 | security_group_ids | List of VPC security group IDs to associate with the DocumentDB cluster | `list(string)` | n/a | yes |
 | subnet_ids | List of subnet IDs to include in the DocumentDB subnet group | `list(string)` | n/a | yes |
-| engine_version | The DocumentDB engine version; IAM authentication needs 5.0 | `string` | `"5.0.0"` | no |
+| engine_version | The DocumentDB engine version; IAM authentication needs 5.0 | `string` | `"5.0.2"` | no |
 | instance_class | The instance class of the cluster instance | `string` | `"db.t3.medium"` | no |
 | port | The port on which the cluster accepts connections | `number` | `27017` | no |
 | storage_encrypted | Specifies whether the cluster is encrypted at rest | `bool` | `true` | no |

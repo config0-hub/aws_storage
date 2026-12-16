@@ -18,7 +18,7 @@ This stack creates an AWS DocumentDB 5.0 cluster with one instance, a dedicated 
 | Name | Description | Default |
 |------|-------------|---------|
 | db_name | Database a grant targets | `_random` |
-| engine_version | DocumentDB engine version; IAM authentication needs 5.0 | `5.0.0` |
+| engine_version | DocumentDB engine version; IAM authentication needs 5.0 | `5.0.2` |
 | instance_class | Cluster instance type | `db.t3.medium` |
 | port | Cluster port | `27017` |
 | storage_encrypted | Enable storage encryption | `true` |

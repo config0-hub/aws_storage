@@ -54,13 +54,13 @@ variable "engine" {
 variable "engine_version" {
   description = "The version of the database engine to use"
   type        = string
-  default     = "5.7"
+  default     = "9.7"
 }
 
 variable "instance_class" {
   description = "The instance type of the RDS instance"
   type        = string
-  default     = "db.t2.micro"
+  default     = "db.t3.micro"
 }
 
 variable "multi_az" {

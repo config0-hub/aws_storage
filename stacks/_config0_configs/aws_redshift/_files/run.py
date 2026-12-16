@@ -134,13 +134,13 @@ def run(stackargs):
 
     # use the terraform constructor (helper)
     # the redshift execgroup's module (terraform-aws-modules/redshift/aws
-    # 7.1.1) needs OpenTofu >= 1.11; the stack names 1.11.14, as aws_rds does.
+    # 7.1.1) needs OpenTofu >= 1.11; the stack names 1.13.11, as aws_rds does.
     tf = TFConstructor(stack=stack,
                        execgroup_name=stack.tf_execgroup.name,
                        provider="aws",
                        resource_name=stack.redshift_name,
                        resource_type="redshift",
-                       tf_runtime="tofu:1.11.14")
+                       tf_runtime="tofu:1.13.11")
 
     # redshift_cluster and db_name are the redshift_access target fields
     tf.include(values={"redshift_cluster": stack.redshift_name})

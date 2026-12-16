@@ -49,7 +49,7 @@ def run(stackargs):
                              types="str")
 
     stack.parse.add_optional(key="engine_version",
-                             default="8.0.46",
+                             default="9.7",
                              tags="tfvar",
                              types="str")
 
@@ -189,13 +189,13 @@ def run(stackargs):
 
     # use the terraform constructor (helper)
     # the rds execgroup's module (terraform-aws-modules/rds/aws 7.2.2) needs
-    # OpenTofu >= 1.11.1; 1.11.14 is the newest 1.11 release.
+    # OpenTofu >= 1.11.1; 1.13.11 is the newest OpenTofu release.
     tf = TFConstructor(stack=stack,
                        execgroup_name=stack.tf_execgroup.name,
                        provider="aws",
                        resource_name=stack.rds_name,
                        resource_type="rds",
-                       tf_runtime="tofu:1.11.14")
+                       tf_runtime="tofu:1.13.11")
 
     tf.include(maps={"db_id": "arn", "id": "arn"})
 

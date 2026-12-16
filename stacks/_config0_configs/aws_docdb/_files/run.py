@@ -42,7 +42,7 @@ def run(stackargs):
                              types="str")
 
     stack.parse.add_optional(key="engine_version",
-                             default="5.0.0",
+                             default="5.0.2",
                              tags="tfvar",
                              types="str")
 
@@ -136,13 +136,13 @@ def run(stackargs):
     stack.set_variable("timeout", 2700)
 
     # use the terraform constructor (helper)
-    # the stack names OpenTofu 1.11.14, as aws_rds and aws_redshift do.
+    # the stack names OpenTofu 1.13.11, as aws_rds and aws_redshift do.
     tf = TFConstructor(stack=stack,
                        execgroup_name=stack.tf_execgroup.name,
                        provider="aws",
                        resource_name=stack.docdb_name,
                        resource_type="docdb",
-                       tf_runtime="tofu:1.11.14")
+                       tf_runtime="tofu:1.13.11")
 
     # the execgroup outputs db_endpoint, db_port and db_name, the docdb_access
     # target fields, under those names

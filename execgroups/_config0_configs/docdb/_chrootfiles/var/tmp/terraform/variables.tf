@@ -41,7 +41,7 @@ variable "subnet_ids" {
 variable "engine_version" {
   description = "The DocumentDB engine version; IAM authentication needs 5.0"
   type        = string
-  default     = "5.0.0"
+  default     = "5.0.2"
 }
 
 variable "instance_class" {
