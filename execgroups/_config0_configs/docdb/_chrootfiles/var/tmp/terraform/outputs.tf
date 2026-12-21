@@ -1,5 +1,5 @@
 output "cluster_identifier" {
-  description = "The cluster identifier of the DocumentDB cluster"
+  description = "DocumentDB cluster identifier"
   value       = aws_docdb_cluster.default.cluster_identifier
 }
 
@@ -30,12 +30,12 @@ output "master_username" {
 
 # db_endpoint, db_port and db_name are the docdb_access target fields
 output "db_endpoint" {
-  description = "The writer endpoint of the DocumentDB cluster"
+  description = "Writer endpoint for docdb_access grants"
   value       = aws_docdb_cluster.default.endpoint
 }
 
 output "db_port" {
-  description = "The port on which the cluster accepts connections"
+  description = "Cluster port for docdb_access grants"
   value       = aws_docdb_cluster.default.port
 }
 
@@ -55,7 +55,7 @@ output "engine_version" {
 }
 
 output "instance_class" {
-  description = "The instance class of the cluster instance"
+  description = "Instance class for the single DocumentDB instance"
   value       = aws_docdb_cluster_instance.default.instance_class
 }
 
@@ -65,6 +65,6 @@ output "storage_encrypted" {
 }
 
 output "master_user_secret_arn" {
-  description = "The ARN of the Secrets Manager secret that holds the master user name and password"
+  description = "ARN of the Secrets Manager secret containing the master credentials"
   value       = aws_docdb_cluster.default.master_user_secret[0].secret_arn
 }

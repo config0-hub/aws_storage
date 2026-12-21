@@ -4,12 +4,12 @@ output "registry_id" {
 }
 
 output "repository_url" {
-  description = "The URL of the repository"
+  description = "Repository URL for Docker push and pull commands"
   value       = aws_ecr_repository.ecr_repository.repository_url
 }
 
 output "repository_uri" {
-  description = "The URI of the repository"
+  description = "Alias of repository_url"
   value       = aws_ecr_repository.ecr_repository.repository_url
 }
 

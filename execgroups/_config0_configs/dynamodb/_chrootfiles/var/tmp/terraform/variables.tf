@@ -5,7 +5,7 @@ variable "product" {
 }
 
 variable "aws_default_region" {
-  description = "The AWS region to deploy the DynamoDB table"
+  description = "AWS region for the provider"
   type        = string
   default     = "eu-west-1"
 }
@@ -16,20 +16,19 @@ variable "dynamodb_name" {
 }
 
 variable "billing_mode" {
-  description = "Controls how you are charged for read and write throughput - valid values are PROVISIONED or PAY_PER_REQUEST"
+  description = "DynamoDB billing mode for read and write requests"
   type        = string
   default     = "PAY_PER_REQUEST"
 }
 
 variable "hash_key" {
-  description = "The attribute to use as the hash (partition) key"
+  description = "Name of the string partition key"
   type        = string
   default     = "_id"
 }
 
 variable "cloud_tags" {
-  description = "Additional tags as a map to apply to the DynamoDB table"
+  description = "Default tags for AWS resources that support tagging"
   type        = map(string)
   default     = {}
 }
-

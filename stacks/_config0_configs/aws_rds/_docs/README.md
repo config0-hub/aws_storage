@@ -1,24 +1,24 @@
-# AWS RDS MySQL Database Stack
+# Amazon RDS instance
 
 ## Description
-This stack creates and configures an AWS RDS MySQL database instance with customizable parameters, security groups, and subnet associations. RDS makes the master password and keeps it in AWS Secrets Manager; the stack never makes, takes or publishes it.
+The stack creates an RDS instance and a subnet group using the supplied subnets and security groups. MySQL is the default engine. RDS manages the master password in Secrets Manager. The stack can display the secret ARN but never the password.
 
 ## Variables
 
-### Required Variables
+### Required variables
 
 | Name | Description | Default |
 |------|-------------|---------|
 | subnet_ids | Subnet ID list | &nbsp; |
 | sg_id | Security group ID | &nbsp; |
-| rds_name | Configuration for name | &nbsp; |
+| rds_name | RDS instance identifier | &nbsp; |
 
-### Optional Variables
+### Optional variables
 
 | Name | Description | Default |
 |------|-------------|---------|
 | db_name | Database name | `_random` |
-| allocated_storage | Database allocated storage | `30` |
+| allocated_storage | Allocated storage in GiB | `30` |
 | engine | Database engine | `MySQL` |
 | engine_version | Database engine version | `9.7` |
 | instance_class | Database instance type | `db.t3.micro` |
@@ -35,10 +35,10 @@ This stack creates and configures an AWS RDS MySQL database instance with custom
 | backup_retention_period | Backup retention period in days | `1` |
 | backup_window | Preferred backup window | `10:22-11:22` |
 | maintenance_window | Preferred maintenance window | `Mon:00:00-Mon:03:00` |
-| rds_master_username | Database admin username | `None` |
-| aws_default_region | Default AWS region | `eu-west-1` |
-| publish_creds | Publish the ARN of the Secrets Manager secret that holds the master user name and password (`master_user_secret_arn`) to the config0 SaaS UI | `None` |
-| publish_to_saas | Boolean to publish values to config0 SaaS UI, including `master_user_secret_arn` | `None` |
+| rds_master_username | Admin username. Defaults to `DB_MASTER_USERNAME` or a generated name | `None` |
+| aws_default_region | AWS region | `eu-west-1` |
+| publish_creds | Select `master_user_secret_arn` for display when publishing is enabled. | `None` |
+| publish_to_saas | Omit to publish the normal outputs. Set `true` to include the secret ARN or `false` to hide all outputs from this resource. | `None` |
 
 ## Dependencies
 

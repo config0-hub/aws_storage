@@ -1,5 +1,5 @@
 variable "aws_default_region" {
-  description = "The AWS region where resources will be created"
+  description = "AWS region for the provider"
   type        = string
   default     = "us-east-1"
 }
@@ -16,25 +16,25 @@ variable "image_tag_mutability" {
 }
 
 variable "tags" {
-  description = "A map of tags to assign to the ECR repository"
+  description = "Repository tags that take precedence over provider defaults"
   type        = map(string)
   default     = {}
 }
 
 variable "scan_on_push" {
-  description = "Indicates whether images are scanned after being pushed to the repository (true) or not scanned (false)"
+  description = "Scan each image when it is pushed to the repository"
   type        = bool
   default     = true
 }
 
 variable "cloud_tags" {
-  description = "Additional tags as a map"
+  description = "Default tags for AWS resources that support tagging"
   type        = map(string)
   default     = {}
 }
 
 variable "lifecycle_policy" {
-  description = "JSON formatted ECR lifecycle policy to apply to the repository"
+  description = "ECR lifecycle policy as a JSON string"
   type        = string
   default     = <<EOF
 {
@@ -56,4 +56,3 @@ variable "lifecycle_policy" {
 }
 EOF
 }
-

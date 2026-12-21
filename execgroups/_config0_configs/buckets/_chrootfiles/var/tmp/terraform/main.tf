@@ -14,11 +14,8 @@ resource "aws_s3_bucket" "default" {
     enabled = var.versioning
   }
 
-  # Emit the lifecycle_rule only when lifecycle is enabled, and each action
-  # block only when its variable is set. A rule needs at least one action, and a
-  # nested block whose day count is null (the default) makes the AWS provider
-  # perpetually re-plan an empty block, so both are gated instead of always
-  # declared.
+  # S3 needs at least one action. Omit unset actions so the provider does not
+  # plan an empty block on every apply.
   dynamic "lifecycle_rule" {
     for_each = var.enable_lifecycle ? [1] : []
 

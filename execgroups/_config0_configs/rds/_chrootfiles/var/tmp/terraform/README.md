@@ -1,17 +1,8 @@
 # AWS RDS Module
 
-This OpenTofu module creates an AWS RDS instance and its dedicated subnet group through
-the community module `terraform-aws-modules/rds/aws` 7.2.2.
+This execgroup uses `terraform-aws-modules/rds/aws` 7.2.2 to create an RDS instance and a dedicated subnet group. It uses the engine's default parameter and option groups.
 
-## Features
-
-- Creates an AWS RDS instance with configurable parameters
-- Sets up a dedicated subnet group for the RDS instance
-- Supports multiple database engines (MySQL, PostgreSQL, etc.)
-- RDS makes the master password and keeps it in AWS Secrets Manager
-  (`manage_master_user_password = true`). RDS rotates it every seven days by default
-  and deletes it with the instance. No password variable exists.
-- Uses the engine's default parameter group and option group
+RDS manages the master password in Secrets Manager, rotates it every seven days by default and deletes the secret with the instance.
 
 ## Usage
 
@@ -24,7 +15,7 @@ module "rds" {
   db_subnet_name      = "my-rds-instance-subnet"
   rds_master_username = "admin"
 
-  subnet_ids         = ["subnet-1234abcd", "subnet-5678efgh"]
+  subnet_ids         = ["subnet-1234abcd", "subnet-5678efab"]
   security_group_ids = ["sg-1234abcd"]
 
   allocated_storage = 20
@@ -55,7 +46,7 @@ module "rds" {
 | rds_master_username | Username for the master DB user | `string` | `"admin101"` | no |
 | security_group_ids | List of VPC security group IDs to associate with the RDS instance | `list(string)` | n/a | yes |
 | subnet_ids | List of subnet IDs to include in the DB subnet group | `list(string)` | n/a | yes |
-| allocated_storage | The allocated storage size in gibibytes (GiB) | `number` | `10` | no |
+| allocated_storage | Storage in GiB. For MySQL with `gp2`, set at least `20` instead of the module default. | `number` | `10` | no |
 | engine | The database engine to use for the RDS instance | `string` | `"mysql"` | no |
 | engine_version | The version of the database engine to use | `string` | `"9.7"` | no |
 | instance_class | The instance type of the RDS instance | `string` | `"db.t3.micro"` | no |
@@ -64,12 +55,15 @@ module "rds" {
 | port | The port on which the DB accepts connections | `number` | `3306` | no |
 | publicly_accessible | Controls if the instance is publicly accessible | `bool` | `false` | no |
 | iam_database_authentication_enabled | Specifies whether IAM database authentication is enabled | `bool` | `false` | no |
-| storage_type | The type of storage to be used by the RDS instance (gp2, gp3, io1, standard) | `string` | `"gp2"` | no |
-| skip_final_snapshot | Determines whether a final DB snapshot is created before the DB instance is deleted | `bool` | `true` | no |
+| storage_type | Choose a storage type that does not require an explicit IOPS value, such as `gp2`. This module does not set `iops`. | `string` | `"gp2"` | no |
+| skip_final_snapshot | Skip the final snapshot when deleting the instance | `bool` | `true` | no |
 | deletion_protection | Whether the DB instance refuses to be deleted | `bool` | `false` | no |
 | allow_major_version_upgrade | Indicates that major version upgrades are allowed | `bool` | `true` | no |
 | auto_minor_version_upgrade | Indicates that minor engine upgrades will be applied automatically | `bool` | `true` | no |
-| cloud_tags | Additional tags as a map to apply to all resources | `map(string)` | `{}` | no |
+| cloud_tags | Default tags for AWS resources that support tagging | `map(string)` | `{}` | no |
+| backup_retention_period | Days to retain automated backups | `number` | `1` | no |
+| backup_window | Daily UTC backup window | `string` | `"10:22-11:22"` | no |
+| maintenance_window | Weekly UTC maintenance window | `string` | `"Mon:00:00-Mon:03:00"` | no |
 
 ## Outputs
 
@@ -81,7 +75,7 @@ module "rds" {
 | availability_zone | The availability zone of the RDS instance |
 | allocated_storage | The amount of allocated storage for the RDS instance |
 | instance_class | The instance class of the RDS instance |
-| performance_insights_enabled | Whether Performance Insights are enabled on the RDS instance |
+| performance_insights_enabled | Always false. This module does not enable Performance Insights. |
 | storage_type | The storage type of the RDS instance |
 | multi_az | Whether the RDS instance is multi-AZ |
 | engine | The database engine of the RDS instance |
@@ -94,8 +88,7 @@ module "rds" {
 ## Security Considerations
 
 - By default, the module creates an RDS instance that is not publicly accessible
-- The master password never passes through this module; read it from the secret at
-  `master_user_secret_arn`, and grant read access to that secret to whatever connects
+- Grant access to the secret identified by `master_user_secret_arn` only to callers that need the master credentials.
 - Consider enabling storage encryption for production environments
 - For critical workloads, enable Multi-AZ deployment for high availability
 

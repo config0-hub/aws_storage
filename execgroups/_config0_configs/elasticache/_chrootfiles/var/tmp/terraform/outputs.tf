@@ -2,17 +2,17 @@
 # elasticache_access grant stack takes; the write-back puts every output on
 # the resource row under its output name.
 output "cache_name" {
-  description = "The replication group id of the ElastiCache cache"
+  description = "ElastiCache replication group ID"
   value       = aws_elasticache_replication_group.default.id
 }
 
 output "cache_type" {
-  description = "The ElastiCache cache type, replication_group or serverless"
+  description = "Cache type for elasticache_access, always replication_group"
   value       = "replication_group"
 }
 
 output "user_group_id" {
-  description = "The id of the ElastiCache user group attached to the cache"
+  description = "ID of the user group attached to the replication group"
   value       = aws_elasticache_user_group.default.user_group_id
 }
 
@@ -47,7 +47,7 @@ output "port" {
 }
 
 output "node_type" {
-  description = "The node type of the cache nodes"
+  description = "Instance type for each cache node"
   value       = aws_elasticache_replication_group.default.node_type
 }
 

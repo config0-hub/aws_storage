@@ -43,10 +43,9 @@ def _get_volume_id(stack):
 
 
 def run(stackargs):
-    # instantiate authoring stack
+    """Resolve the EC2 instance and EBS volume before requesting attachment."""
     stack = newStack(stackargs)
 
-    # Add default variables
     stack.parse.add_required(key="hostname",
                              tags="resource,db",
                              types="str")
@@ -66,14 +65,10 @@ def run(stackargs):
                              tags="tfvar,db,resource,tf_exec_env",
                              types="str")
 
-    # Add execgroup
     stack.add_execgroup("config0-hub:::aws_storage::attach_volume_to_ec2",
                         "tf_execgroup")
-
-    # Add substack
     stack.add_substack("config0-hub:::config0_core::tf_executor")
 
-    # Initialize
     stack.init_variables()
     stack.init_execgroups()
     stack.init_substacks()
@@ -91,19 +86,18 @@ def run(stackargs):
                        _get_volume_id(stack),
                        tags="resource,tfvar")
 
-    # use the terraform constructor (helper) but this is optional
-    tf = TFConstructor(stack=stack,
-                       execgroup_name=stack.tf_execgroup.name,
-                       provider="aws",
-                       resource_name=f"attachment_{stack.volume_name}",
-                       resource_type="ebs_volume_attach")
+    tf = TFConstructor(
+        stack=stack,
+        execgroup_name=stack.tf_execgroup.name,
+        provider="aws",
+        resource_name=f"attachment_{stack.volume_name}",
+        resource_type="ebs_volume_attach"
+    )
 
     tf.include(values={
         "aws_default_region": stack.aws_default_region
     })
 
-    # finalize the tf_executor
-    stack.tf_executor.insert(display=True,
-                             **tf.get())
+    stack.tf_executor.insert(display=True, **tf.get())
 
     return stack.get_results()

@@ -12,8 +12,12 @@ resource "aws_docdb_subnet_group" "default" {
   )
 }
 
-# TLS is on: no db_cluster_parameter_group_name is set, so the cluster takes
-# the engine's default parameter group, which has tls enabled.
+resource "random_id" "final_snapshot" {
+  count       = var.skip_final_snapshot ? 0 : 1
+  byte_length = 8
+}
+
+# The default DocumentDB cluster parameter group enables TLS.
 resource "aws_docdb_cluster" "default" {
   cluster_identifier = var.docdb_name
 
@@ -26,18 +30,15 @@ resource "aws_docdb_cluster" "default" {
 
   master_username = var.master_username
 
-  # DocumentDB makes the master password, keeps it in AWS Secrets Manager and
-  # deletes it with the cluster. Config0 never makes, sees or stores it.
-  # DocumentDB rotates it every seven days by default; nothing here adds a
-  # schedule.
+  # DocumentDB manages the password in Secrets Manager and deletes it with
+  # the cluster. Keep the default seven-day rotation schedule.
   manage_master_user_password = true
 
   storage_encrypted = var.storage_encrypted
 
-  # From the stack: the provider's own default (skip_final_snapshot = false)
-  # makes every destroy need a final snapshot name.
-  skip_final_snapshot = var.skip_final_snapshot
-  deletion_protection = var.deletion_protection
+  skip_final_snapshot       = var.skip_final_snapshot
+  final_snapshot_identifier = var.skip_final_snapshot ? null : "${var.docdb_name}-final-${random_id.final_snapshot[0].hex}"
+  deletion_protection       = var.deletion_protection
 
   tags = merge(
     var.cloud_tags,

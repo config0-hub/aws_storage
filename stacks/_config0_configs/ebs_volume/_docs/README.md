@@ -1,7 +1,7 @@
 # AWS EBS Volume Creation Stack
 
 ## Description
-This stack creates an AWS Elastic Block Storage (EBS) volume in a specified availability zone. It can determine the availability zone automatically from an existing EC2 instance if not explicitly provided.
+The stack creates an encrypted Amazon Elastic Block Store volume. Supply `availability_zone` directly or identify a server by `instance_id` or `hostname` to use its zone. The stack displays `volume_id`.
 
 ## Variables
 
@@ -9,15 +9,15 @@ This stack creates an AWS Elastic Block Storage (EBS) volume in a specified avai
 | Name | Description | Default |
 |------|-------------|---------|
 | volume_name | Storage volume name | &nbsp; |
-| volume_size | Storage volume size (GB) | 10 |
 
 ### Optional
 | Name | Description | Default |
 |------|-------------|---------|
-| availability_zone | AWS availability zone for the EBS volume | null |
-| hostname | Server hostname | null |
-| instance_id | EC2 instance ID | null |
-| aws_default_region | Default AWS region | eu-west-1 |
+| volume_size | Volume size in GiB | `10` |
+| availability_zone | AWS availability zone for the EBS volume | `null` |
+| hostname | Server hostname | `null` |
+| instance_id | EC2 instance ID | `null` |
+| aws_default_region | AWS region | `eu-west-1` |
 
 ## Dependencies
 

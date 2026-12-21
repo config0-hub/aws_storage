@@ -1,5 +1,5 @@
 output "billing_mode" {
-  description = "The billing mode of the DynamoDB table"
+  description = "DynamoDB billing mode for read and write requests"
   value       = aws_dynamodb_table.default.billing_mode
 }
 
@@ -9,6 +9,6 @@ output "arn" {
 }
 
 output "hash_key" {
-  description = "The hash key of the DynamoDB table"
+  description = "Name of the string partition key"
   value       = aws_dynamodb_table.default.hash_key
 }

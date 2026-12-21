@@ -8,6 +8,7 @@ resource "aws_dynamodb_table" "default" {
     type = "S"
   }
 
+  # Items expire only when they carry an expire_at Unix timestamp in seconds.
   ttl {
     attribute_name = "expire_at"
     enabled        = true
@@ -20,4 +21,3 @@ resource "aws_dynamodb_table" "default" {
     },
   )
 }
-

@@ -41,13 +41,6 @@ resource "aws_elasticache_user_group" "default" {
   engine        = var.engine
   user_ids      = [aws_elasticache_user.default.user_id]
 
-  # an elasticache_access grant adds its own user to this group through an
-  # aws_elasticache_user_group_association; ignoring user_ids keeps a re-apply
-  # of this stack from removing that user
-  lifecycle {
-    ignore_changes = [user_ids]
-  }
-
   tags = merge(
     var.cloud_tags,
     {
@@ -55,10 +48,14 @@ resource "aws_elasticache_user_group" "default" {
       Product = "elasticache"
     },
   )
+
+  # Keep users added by elasticache_access when this stack runs again.
+  lifecycle {
+    ignore_changes = [user_ids]
+  }
 }
 
-# cluster mode off: one node group (num_node_groups unset), num_cache_clusters
-# nodes in it
+# Cluster mode is off. All nodes belong to one node group.
 resource "aws_elasticache_replication_group" "default" {
   replication_group_id = var.cache_name
   description          = "ElastiCache replication group ${var.cache_name}"

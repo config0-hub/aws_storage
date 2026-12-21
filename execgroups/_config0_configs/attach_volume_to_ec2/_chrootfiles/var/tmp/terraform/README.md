@@ -1,16 +1,16 @@
 # AWS EBS Volume Attachment Module
 
-This OpenTofu/Terraform module attaches an existing EBS volume to an EC2 instance.
+This module attaches an existing EBS volume to an EC2 instance in the same Availability Zone. It does not format or mount the volume.
 
 ## Usage
 
 ```hcl
 module "ebs_attachment" {
-  source = "path/to/module"
-  
-  volume_id    = "vol-0123456789abcdef0"
-  instance_id  = "i-0123456789abcdef0"
-  device_name  = "/dev/xvdc"
+  source = "./path/to/module"
+
+  volume_id   = "vol-0123456789abcdef0"
+  instance_id = "i-0123456789abcdef0"
+  device_name = "/dev/xvdc"
 }
 ```
 
@@ -18,8 +18,8 @@ module "ebs_attachment" {
 
 | Name | Version |
 |------|---------|
-| opentofu | >= 1.8.0 |
-| aws | >= 4.0 |
+| OpenTofu or Terraform | `>= 1.1.0` |
+| AWS provider | `~> 5.0` |
 
 ## Resources
 
@@ -34,12 +34,12 @@ module "ebs_attachment" {
 | volume_id | ID of the EBS volume to attach to the instance | `string` | n/a | yes |
 | instance_id | ID of the instance to attach the volume to | `string` | n/a | yes |
 | device_name | Device name to expose to the instance | `string` | `/dev/xvdc` | no |
-| aws_default_region | AWS region where resources will be deployed, e.g. ap-southeast-1 | `string` | n/a | yes |
-| cloud_tags | Additional tags to apply to resources as a map | `map(string)` | `{}` | no |
+| aws_default_region | Region of the instance and volume | `string` | `"us-west-1"` | no |
+| cloud_tags | Default tags for AWS resources that support tagging | `map(string)` | `{}` | no |
 
 ## Note
 
-This module uses `force_detach = true` which means the volume will be forcefully detached when the Terraform destroy is run. Use with caution as this can lead to data corruption if the volume is in use.
+Unmount the volume before destroying the attachment. The module sets `force_detach = true`, so detaching a mounted volume can corrupt data.
 
 ## License
 

@@ -1,27 +1,27 @@
 # AWS S3 Bucket Creation
 
 ## Description
-This stack creates an S3 bucket in AWS with configurable options including versioning, lifecycle rules, and access control.
+The stack creates an S3 bucket with AES256 server-side encryption. If you enable lifecycle rules, set at least one expiration period in days. The run displays the bucket ARN.
 
 ## Variables
 
-### Required Variables
+### Required variables
 
 | Name | Description | Default |
 |------|-------------|---------|
 | bucket | S3 bucket name | &nbsp; |
-| acl | S3 bucket access permissions | _random |
 
-### Optional Variables
+### Optional variables
 
 | Name | Description | Default |
 |------|-------------|---------|
-| versioning | Enables versioning for the S3 bucket | None |
-| force_destroy | Allows bucket to be destroyed even when it contains objects | None |
-| enable_lifecycle | Enables lifecycle rules for the bucket | None |
-| noncurrent_version_expiration | Enables expiration of noncurrent versions | None |
+| acl | Bucket ACL | `private` |
+| versioning | Enables versioning for the S3 bucket | `None` |
+| force_destroy | Delete bucket contents on destroy | `None` |
+| enable_lifecycle | Enables lifecycle rules for the bucket | `None` |
+| noncurrent_version_expiration | Days to keep noncurrent versions | `None` |
 | expire_days | Days until object expiration | &nbsp; |
-| aws_default_region | Default AWS region | eu-west-1 |
+| aws_default_region | AWS region | `eu-west-1` |
 
 ## Dependencies
 

@@ -19,17 +19,15 @@ from config0_publisher.terraform import TFConstructor
 
 
 def run(stackargs):
-
-    # instantiate authoring stack
+    """Declare a Redshift cluster and subnet group with an AWS-managed password."""
     stack = newStack(stackargs)
 
-    # Add default variables
     stack.parse.add_required(key="subnet_ids")
 
     stack.parse.add_required(key="sg_id",
                              types="str")
 
-    # the cluster identifier; redshift_access takes it as redshift_cluster
+    # The access request supplies this identifier as redshift_cluster.
     stack.parse.add_required(key="redshift_name",
                              tags="resource,tf_exec_env,db,tfvar",
                              types="str")
@@ -87,19 +85,14 @@ def run(stackargs):
                              default=None,
                              types="bool")
 
-    # add execgroup
     stack.add_execgroup("config0-hub:::aws_storage::redshift",
                         "tf_execgroup")
-
-    # add substack
     stack.add_substack("config0-hub:::config0_core::tf_executor")
 
-    # initialize
     stack.init_variables()
     stack.init_execgroups()
     stack.init_substacks()
 
-    # automatically name the cluster subnet group
     stack.set_variable("security_group_ids",
                        stack.to_list(stack.sg_id),
                        tags="tfvar",
@@ -115,10 +108,8 @@ def run(stackargs):
                        tags="tfvar",
                        types="list")
 
-    # set the master username. Redshift makes the master password itself and
-    # keeps it in AWS Secrets Manager, so this stack never makes or takes one.
-    # ponytail: the "u" prefix makes the username start with a letter, as
-    # Redshift requires (random_id is lowercase letters and digits only).
+    # Prefer the stack argument, then DB_MASTER_USERNAME, then a generated name.
+    # The u prefix guarantees a leading letter.
     if not stack.get_attr("master_username") and stack.inputvars.get("DB_MASTER_USERNAME"):
         stack.set_variable("master_username",
                            stack.inputvars["DB_MASTER_USERNAME"],
@@ -132,17 +123,17 @@ def run(stackargs):
 
     stack.set_variable("timeout", 2700)
 
-    # use the terraform constructor (helper)
-    # the redshift execgroup's module (terraform-aws-modules/redshift/aws
-    # 7.1.1) needs OpenTofu >= 1.11; the stack names 1.13.11, as aws_rds does.
-    tf = TFConstructor(stack=stack,
-                       execgroup_name=stack.tf_execgroup.name,
-                       provider="aws",
-                       resource_name=stack.redshift_name,
-                       resource_type="redshift",
-                       tf_runtime="tofu:1.13.11")
+    # The Redshift module requires OpenTofu 1.11 or later.
+    tf = TFConstructor(
+        stack=stack,
+        execgroup_name=stack.tf_execgroup.name,
+        provider="aws",
+        resource_name=stack.redshift_name,
+        resource_type="redshift",
+        tf_runtime="tofu:1.13.11"
+    )
 
-    # redshift_cluster and db_name are the redshift_access target fields
+    # Record the cluster identifier alongside db_name for the access request.
     tf.include(values={"redshift_cluster": stack.redshift_name})
 
     output_keys = [
@@ -157,15 +148,12 @@ def run(stackargs):
         "encrypted"
     ]
 
-    # put the ARN of the Secrets Manager secret that holds the master user
-    # name and password onto the saas ui (optional). Never the user or the
-    # password: they stay in the secret.
+    # Either flag selects the ARN. tf_executor skips publication when publish_to_saas is false.
     if stack.get_attr("publish_creds") or stack.get_attr("publish_to_saas"):
         output_keys.append("master_user_secret_arn")
 
     tf.output(keys=output_keys)
 
-    # finalize the tf_executor
     stack.tf_executor.insert(display=True, **tf.get())
 
     return stack.get_results()

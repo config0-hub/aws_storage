@@ -1,24 +1,24 @@
 # AWS SSM Parameter Store Stack
 
 ## Description
-This stack creates an AWS SSM Parameter Store entry using Terraform. It allows you to securely store and manage configuration data, secrets, and other parameters.
+The stack writes a parameter to AWS Systems Manager Parameter Store and displays its key. `SecureString` encrypts the value in Parameter Store. It does not hide a value supplied as a plain stack argument.
 
 ## Variables
 
-### Required Variables
+### Required variables
 
 | Name | Description | Default |
 |------|-------------|---------|
 | ssm_value | Parameter value to store in SSM | &nbsp; |
-| ssm_key | SSM parameter key name | _random |
 
-### Optional Variables
+### Optional variables
 
 | Name | Description | Default |
 |------|-------------|---------|
-| ssm_type | Type of SSM parameter | SecureString |
-| ssm_description | Description for the SSM parameter | &nbsp; |
-| aws_default_region | Default AWS region | eu-west-1 |
+| ssm_key | Parameter name or full path | `_random` |
+| ssm_type | Type of SSM parameter | `SecureString` |
+| ssm_description | Parameter description | `The parameter description` |
+| aws_default_region | AWS region | `eu-west-1` |
 
 ## Dependencies
 

@@ -3,7 +3,7 @@
 # the leader node of a multi-node cluster.
 
 output "cluster_identifier" {
-  description = "The cluster identifier of the Redshift cluster"
+  description = "Redshift cluster identifier"
   value       = module.redshift.cluster_identifier
 }
 
@@ -48,7 +48,7 @@ output "node_type" {
 }
 
 output "number_of_nodes" {
-  description = "The number of compute nodes in the Redshift cluster"
+  description = "Number of compute nodes, excluding any separate leader node"
   value       = var.number_of_nodes
 }
 
@@ -65,6 +65,6 @@ output "encrypted" {
 }
 
 output "master_user_secret_arn" {
-  description = "The ARN of the Secrets Manager secret that holds the master user name and password"
+  description = "ARN of the Secrets Manager secret containing the master credentials"
   value       = module.redshift.master_password_secret_arn
 }

@@ -19,11 +19,9 @@ from config0_publisher.terraform import TFConstructor
 
 
 def run(stackargs):
-
-    # Instantiate authoring stack
+    """Store a value in Parameter Store and publish the parameter key."""
     stack = newStack(stackargs)
 
-    # Add default variables
     stack.parse.add_required(key="ssm_value",
                              tags="tfvar",
                              types="str")
@@ -47,14 +45,10 @@ def run(stackargs):
                              tags="tfvar,db,resource,tf_exec_env",
                              types="str")
 
-    # Add execgroup
     stack.add_execgroup("config0-hub:::aws_storage::ssm_parameter_store",
                         "tf_execgroup")
-
-    # Add substack
     stack.add_substack("config0-hub:::config0_core::tf_executor")
 
-    # Initialize Variables in stack
     stack.init_variables()
     stack.init_execgroups()
     stack.init_substacks()
@@ -63,12 +57,13 @@ def run(stackargs):
         stack.set_variable("ssm_description",
                            f"The ssm parameter for key = {stack.ssm_key}")
 
-    # Use the terraform constructor (helper)
-    tf = TFConstructor(stack=stack,
-                       execgroup_name=stack.tf_execgroup.name,
-                       provider="aws",
-                       resource_name=stack.ssm_key,
-                       resource_type="cloud_parameters")
+    tf = TFConstructor(
+        stack=stack,
+        execgroup_name=stack.tf_execgroup.name,
+        provider="aws",
+        resource_name=stack.ssm_key,
+        resource_type="cloud_parameters"
+    )
 
     tf.include(values={
         "aws_default_region": stack.aws_default_region,
@@ -79,8 +74,6 @@ def run(stackargs):
     tf.include(maps={"ssm_ref": "name"})
     tf.output(keys=["ssm_key"])
 
-    # Finalize the tf_executor
-    stack.tf_executor.insert(display=True,
-                             **tf.get())
+    stack.tf_executor.insert(display=True, **tf.get())
 
     return stack.get_results()

@@ -24,6 +24,7 @@ from config0_publisher.terraform import TFConstructor
 
 
 def _get_ecr_repo(stack):
+    """Read repository metadata from ECR in the execution account."""
 
     creds = target_creds_for_sops()
     ecr_client = boto3.client(
@@ -55,11 +56,9 @@ def _get_ecr_repo(stack):
 
 
 def run(stackargs):
-
-    # instantiate authoring stack
+    """Reuse a recorded ECR repository, record an existing one or request creation."""
     stack = newStack(stackargs)
 
-    # Add default variables
     stack.parse.add_required(key="ecr_repo",
                              tags="resource,db,tfvar",
                              types="str")
@@ -69,24 +68,20 @@ def run(stackargs):
                              tags="tfvar,db,resource,tf_exec_env",
                              types="str")
 
-    # Add execgroup
     stack.add_execgroup("config0-hub:::aws_storage::ecr_repo",
                         "tf_execgroup")
-
-    # Add substack
     stack.add_substack("config0-hub:::config0_core::tf_executor")
 
-    # Initialize Variables in stack
     stack.init_variables()
     stack.init_execgroups()
     stack.init_substacks()
 
-    # Check if ECR repo exists and is in Config0 db
+    # A recorded repository only needs a report order.
     _repo = stack.get_resource(
-            name=stack.ecr_repo,
-            resource_type="ecr_repo",
-            provider="aws",
-            match={"aws_account_id": os.environ["TARGET_AWS_ACCOUNT"]}
+        name=stack.ecr_repo,
+        resource_type="ecr_repo",
+        provider="aws",
+        match={"aws_account_id": os.environ["TARGET_AWS_ACCOUNT"]}
     )
 
     if _repo:
@@ -100,7 +95,7 @@ def run(stackargs):
                                role="external/cli/execute")
         return stack.get_results()
 
-    # Check if ECR repo exists in AWS but is not in Config0 db
+    # Check the target account before asking Terraform to create the repository.
     values = _get_ecr_repo(stack)
 
     if values:
@@ -112,29 +107,29 @@ def run(stackargs):
 
         values.update(inputargs)
         values.update({
-                "provider": "aws",
-                "source_method": "manual",
-                "resource_type": "ecr_repo",
-                "aws_account_id": os.environ["TARGET_AWS_ACCOUNT"],
-                })
+            "provider": "aws",
+            "source_method": "manual",
+            "resource_type": "ecr_repo",
+            "aws_account_id": os.environ["TARGET_AWS_ACCOUNT"],
+        })
 
         _id = stack.get_hash_object(values)
         values["_id"] = _id
         values["id"] = _id
 
-        # ECR repo already exists in AWS but not in the Config0 db: record it
-        # INLINE. Nothing is created, so this emits NO order.
-        # record_resource preserves the caller-computed _id (get_hash_object).
+        # Record the existing repository inline with the computed ID. This emits no order.
         stack.record_resource(values=values)
 
         return stack.get_results()
 
-    # Create ECR repo from scratch
-    tf = TFConstructor(stack=stack,
-                       execgroup_name=stack.tf_execgroup.name,
-                       provider="aws",
-                       resource_name=stack.ecr_repo,
-                       resource_type="ecr_repo")
+    # Only a missing repository needs a Terraform order.
+    tf = TFConstructor(
+        stack=stack,
+        execgroup_name=stack.tf_execgroup.name,
+        provider="aws",
+        resource_name=stack.ecr_repo,
+        resource_type="ecr_repo"
+    )
 
     tf.include(values={
         "aws_default_region": stack.aws_default_region,
@@ -144,8 +139,6 @@ def run(stackargs):
     tf.include(maps={"repository_uri": "repository_url"})
     tf.output(keys=["arn", "repository_uri"])
 
-    # Finalize the tf_executor
-    stack.tf_executor.insert(display=True,
-                             **tf.get())
+    stack.tf_executor.insert(display=True, **tf.get())
 
     return stack.get_results()

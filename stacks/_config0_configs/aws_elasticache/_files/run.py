@@ -19,17 +19,15 @@ from config0_publisher.terraform import TFConstructor
 
 
 def run(stackargs):
-
-    # instantiate authoring stack
+    """Declare an ElastiCache replication group and its access control group."""
     stack = newStack(stackargs)
 
-    # Add default variables
     stack.parse.add_required(key="subnet_ids")
 
     stack.parse.add_required(key="sg_id",
                              types="str")
 
-    # the replication group id; elasticache_access takes it as cache_name
+    # elasticache_access uses cache_name as the replication group ID.
     stack.parse.add_required(key="cache_name",
                              tags="resource,tf_exec_env,db,tfvar",
                              types="str")
@@ -65,14 +63,10 @@ def run(stackargs):
                              tags="tfvar,db,resource,tf_exec_env",
                              types="str")
 
-    # add execgroup
     stack.add_execgroup("config0-hub:::aws_storage::elasticache",
                         "tf_execgroup")
-
-    # add substack
     stack.add_substack("config0-hub:::config0_core::tf_executor")
 
-    # initialize
     stack.init_variables()
     stack.init_execgroups()
     stack.init_substacks()
@@ -87,7 +81,6 @@ def run(stackargs):
                        tags="tfvar",
                        types="list")
 
-    # automatically name the subnet group and the user group
     stack.set_variable("cache_subnet_name",
                        f"{stack.cache_name}-subnet",
                        tags="tfvar",
@@ -98,8 +91,7 @@ def run(stackargs):
                        tags="tfvar",
                        types="str")
 
-    # the disabled default user still needs a password: 16-128 printable
-    # characters (random_id is lowercase letters and digits only)
+    # Even the disabled default user needs a password of 16 to 128 characters.
     stack.set_variable("default_user_password",
                        stack.random_id(size=32),
                        tags="tfvar",
@@ -107,14 +99,14 @@ def run(stackargs):
 
     stack.set_variable("timeout", 2700)
 
-    # use the terraform constructor (helper)
-    # the execgroup outputs cache_name, cache_type, user_group_id and engine,
-    # the elasticache_access target fields, under those names
-    tf = TFConstructor(stack=stack,
-                       execgroup_name=stack.tf_execgroup.name,
-                       provider="aws",
-                       resource_name=stack.cache_name,
-                       resource_type="elasticache")
+    # The access request supplies cache_name, cache_type, user_group_id and engine to elasticache_access.
+    tf = TFConstructor(
+        stack=stack,
+        execgroup_name=stack.tf_execgroup.name,
+        provider="aws",
+        resource_name=stack.cache_name,
+        resource_type="elasticache"
+    )
 
     output_keys = [
         "cache_name",
@@ -130,7 +122,6 @@ def run(stackargs):
 
     tf.output(keys=output_keys)
 
-    # finalize the tf_executor
     stack.tf_executor.insert(display=True, **tf.get())
 
     return stack.get_results()

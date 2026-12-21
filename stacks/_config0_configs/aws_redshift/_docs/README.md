@@ -1,11 +1,13 @@
 # AWS Redshift Cluster Stack
 
 ## Description
-This stack creates an AWS Redshift provisioned cluster, single-node `ra3.large` by default, encrypted and not publicly accessible, with a dedicated cluster subnet group and security groups. Redshift makes the master password and keeps it in AWS Secrets Manager; the stack never makes, takes or publishes it. The resource row carries `redshift_cluster` and `db_name`, the target fields a `redshift_access` grant takes.
+The stack creates a provisioned Redshift cluster and a subnet group using your existing security groups. The default cluster has one encrypted `ra3.large` node and no public access. Redshift manages the master password in Secrets Manager.
+
+Supply `redshift_cluster` and `db_name` from the resource record when requesting Redshift access.
 
 ## Variables
 
-### Required Variables
+### Required variables
 
 | Name | Description | Default |
 |------|-------------|---------|
@@ -13,7 +15,7 @@ This stack creates an AWS Redshift provisioned cluster, single-node `ra3.large` 
 | sg_id | Security group ID | &nbsp; |
 | redshift_name | Cluster identifier | &nbsp; |
 
-### Optional Variables
+### Optional variables
 
 | Name | Description | Default |
 |------|-------------|---------|
@@ -23,11 +25,11 @@ This stack creates an AWS Redshift provisioned cluster, single-node `ra3.large` 
 | port | Cluster port | `5439` |
 | publicly_accessible | Make cluster publicly accessible | `false` |
 | encrypted | Encrypt the cluster at rest | `true` |
-| skip_final_snapshot | Skip final snapshot on deletion | `true` |
-| master_username | Cluster admin username | `None` |
-| aws_default_region | Default AWS region | `eu-west-1` |
-| publish_creds | Publish the ARN of the Secrets Manager secret that holds the master user name and password (`master_user_secret_arn`) to the config0 SaaS UI | `None` |
-| publish_to_saas | Boolean to publish values to config0 SaaS UI, including `master_user_secret_arn` | `None` |
+| skip_final_snapshot | Set to `false` to take a final snapshot before deleting the cluster. | `true` |
+| master_username | Admin username. Defaults to `DB_MASTER_USERNAME` or a generated name | `None` |
+| aws_default_region | AWS region | `eu-west-1` |
+| publish_creds | Select `master_user_secret_arn` for display when publishing is enabled. | `None` |
+| publish_to_saas | Omit to publish the normal outputs. Set `true` to include the secret ARN or `false` to hide all outputs from this resource. | `None` |
 
 ## Dependencies
 

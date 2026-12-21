@@ -1,18 +1,8 @@
 # AWS Redshift Module
 
-This OpenTofu module creates an AWS Redshift provisioned cluster with a dedicated cluster subnet group
-through the community module `terraform-aws-modules/redshift/aws` 7.1.1.
+This execgroup uses `terraform-aws-modules/redshift/aws` 7.1.1 to create a provisioned Redshift cluster and a dedicated subnet group. It uses the supplied security groups and the default parameter group. AWS selects the maintenance window.
 
-## Features
-
-- Creates an encrypted Redshift cluster, single-node by default (`ra3.large`)
-- Sets up a dedicated cluster subnet group for the cluster
-- Not publicly accessible by default; no final snapshot on deletion
-- Redshift makes the master password and keeps it in AWS Secrets Manager
-  (`manage_master_password = true`). Redshift rotates it every 30 days by default and
-  deletes it with the cluster. No password variable exists.
-- Uses the stack's security groups and the default parameter group; AWS picks the
-  maintenance window
+The default cluster has one `ra3.large` node, encryption at rest and no public access. It skips the final snapshot on deletion. Redshift manages the master password in Secrets Manager, rotates it every 30 days by default and deletes the secret with the cluster.
 
 ## Usage
 
@@ -25,7 +15,7 @@ module "redshift" {
   db_name             = "analytics"
   master_username     = "admin"
 
-  subnet_ids         = ["subnet-1234abcd", "subnet-5678efgh"]
+  subnet_ids         = ["subnet-1234abcd", "subnet-5678efab"]
   security_group_ids = ["sg-1234abcd"]
 
   cloud_tags = {
@@ -38,6 +28,7 @@ module "redshift" {
 
 - OpenTofu or Terraform >= 1.11 (the redshift module 7.1.1 needs it)
 - AWS Provider `~> 6.27`
+- Random Provider `~> 3.0`
 
 ## Variables
 
@@ -55,8 +46,8 @@ module "redshift" {
 | port | The port on which the cluster accepts connections | `number` | `5439` | no |
 | publicly_accessible | Controls if the cluster is publicly accessible | `bool` | `false` | no |
 | encrypted | Specifies whether the cluster is encrypted at rest | `bool` | `true` | no |
-| skip_final_snapshot | Determines whether a final snapshot is created before the cluster is deleted | `bool` | `true` | no |
-| cloud_tags | Additional tags as a map to apply to all resources | `map(string)` | `{}` | no |
+| skip_final_snapshot | Set to `false` to take a final snapshot before deleting the cluster. The snapshot name combines the cluster name, `-final-` and a random suffix. | `bool` | `true` | no |
+| cloud_tags | Default tags for AWS resources that support tagging | `map(string)` | `{}` | no |
 
 ## Outputs
 
@@ -78,8 +69,7 @@ module "redshift" {
 
 ## Security Considerations
 
-- The master password never passes through this module; read it from the secret at
-  `master_user_secret_arn`, and grant read access to that secret to whatever connects
+- Grant access to the secret identified by `master_user_secret_arn` only to callers that need the master credentials.
 
 ## License
 

@@ -19,23 +19,19 @@ from config0_publisher.terraform import TFConstructor
 
 
 def run(stackargs):
-
-    # instantiate authoring stack
+    """Declare a single-instance DocumentDB cluster with an AWS-managed password."""
     stack = newStack(stackargs)
 
-    # Add default variables
     stack.parse.add_required(key="subnet_ids")
 
     stack.parse.add_required(key="sg_id",
                              types="str")
 
-    # the cluster identifier
     stack.parse.add_required(key="docdb_name",
                              tags="resource,tf_exec_env,db,tfvar",
                              types="str")
 
-    # the database a docdb_access grant targets; DocumentDB creates it on
-    # first write, so the execgroup only outputs it
+    # docdb_access needs the name before DocumentDB creates the database on first write.
     stack.parse.add_optional(key="db_name",
                              default="_random",
                              tags="tfvar,db",
@@ -89,19 +85,14 @@ def run(stackargs):
                              default=None,
                              types="bool")
 
-    # add execgroup
     stack.add_execgroup("config0-hub:::aws_storage::docdb",
                         "tf_execgroup")
-
-    # add substack
     stack.add_substack("config0-hub:::config0_core::tf_executor")
 
-    # initialize
     stack.init_variables()
     stack.init_execgroups()
     stack.init_substacks()
 
-    # automatically name the db_subnet_name
     stack.set_variable("security_group_ids",
                        stack.to_list(stack.sg_id),
                        tags="tfvar",
@@ -117,11 +108,8 @@ def run(stackargs):
                        tags="tfvar",
                        types="list")
 
-    # set the master username. DocumentDB makes the master password itself
-    # and keeps it in AWS Secrets Manager, so this stack never makes or takes
-    # one.
-    # ponytail: the "u" prefix makes the username start with a letter, as
-    # DocumentDB requires (random_id is lowercase letters and digits only).
+    # Prefer the stack argument, then DB_MASTER_USERNAME, then a generated name.
+    # The u prefix guarantees a leading letter.
     if not stack.get_attr("master_username") and stack.inputvars.get("DB_MASTER_USERNAME"):
         stack.set_variable("master_username",
                            stack.inputvars["DB_MASTER_USERNAME"],
@@ -135,18 +123,17 @@ def run(stackargs):
 
     stack.set_variable("timeout", 2700)
 
-    # use the terraform constructor (helper)
-    # the stack names OpenTofu 1.13.11, as aws_rds and aws_redshift do.
-    tf = TFConstructor(stack=stack,
-                       execgroup_name=stack.tf_execgroup.name,
-                       provider="aws",
-                       resource_name=stack.docdb_name,
-                       resource_type="docdb",
-                       tf_runtime="tofu:1.13.11")
+    tf = TFConstructor(
+        stack=stack,
+        execgroup_name=stack.tf_execgroup.name,
+        provider="aws",
+        resource_name=stack.docdb_name,
+        resource_type="docdb",
+        tf_runtime="tofu:1.13.11"
+    )
 
-    # the execgroup outputs db_endpoint, db_port and db_name, the docdb_access
-    # target fields, under those names
-
+    # The access request supplies db_endpoint, db_port and db_name to docdb_access.
+    # The keys below control what the run displays.
     output_keys = [
         "cluster_identifier",
         "arn",
@@ -159,15 +146,12 @@ def run(stackargs):
         "storage_encrypted"
     ]
 
-    # put the ARN of the Secrets Manager secret that holds the master user
-    # name and password onto the saas ui (optional). Never the user or the
-    # password: they stay in the secret.
+    # Either flag selects the ARN. tf_executor skips publication when publish_to_saas is false.
     if stack.get_attr("publish_creds") or stack.get_attr("publish_to_saas"):
         output_keys.append("master_user_secret_arn")
 
     tf.output(keys=output_keys)
 
-    # finalize the tf_executor
     stack.tf_executor.insert(display=True, **tf.get())
 
     return stack.get_results()

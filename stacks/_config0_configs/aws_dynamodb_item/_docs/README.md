@@ -1,7 +1,7 @@
 # DynamoDB Item
 
 ## Description
-This stack creates and manages a DynamoDB item in an existing DynamoDB table on AWS. It provides a simple interface to insert or update items in DynamoDB tables.
+The stack writes one item to an existing DynamoDB table. Encode the item as DynamoDB JSON, including the partition key, then base64-encode that JSON as `item_hash`.
 
 ## Variables
 
@@ -9,13 +9,13 @@ This stack creates and manages a DynamoDB item in an existing DynamoDB table on 
 | Name | Description | Default |
 |------|-------------|---------|
 | table_name | DynamoDB table name | &nbsp; |
-| item_hash | Hash value for the DynamoDB item | &nbsp; |
+| item_hash | Base64-encoded DynamoDB JSON item | &nbsp; |
 
 ### Optional
 | Name | Description | Default |
 |------|-------------|---------|
 | hash_key | Primary key name for the DynamoDB table | `_id` |
-| aws_default_region | Default AWS region | `eu-west-1` |
+| aws_default_region | AWS region | `eu-west-1` |
 
 ## Dependencies
 

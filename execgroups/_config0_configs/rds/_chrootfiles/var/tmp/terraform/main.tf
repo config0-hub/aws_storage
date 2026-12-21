@@ -16,10 +16,8 @@ module "db" {
   db_name  = var.db_name
   username = var.rds_master_username
 
-  # RDS makes the master password, keeps it in AWS Secrets Manager and deletes
-  # it with the instance. Config0 never makes, sees or stores it. Rotation is
-  # what RDS does by default for this secret, every seven days: the module's
-  # manage_master_user_password_rotation stays false and adds no schedule.
+  # RDS manages the password in Secrets Manager and deletes it with the
+  # instance. Keep the default seven-day rotation schedule.
   manage_master_user_password = true
 
   vpc_security_group_ids = var.security_group_ids
@@ -35,8 +33,7 @@ module "db" {
   backup_window           = var.backup_window
   maintenance_window      = var.maintenance_window
 
-  # From the stack: the module's own default (skip_final_snapshot = false)
-  # leaves a final snapshot behind after every destroy.
+  # The stack decides whether to keep a final snapshot on deletion.
   skip_final_snapshot = var.skip_final_snapshot
   deletion_protection = var.deletion_protection
 
@@ -46,9 +43,8 @@ module "db" {
   db_subnet_group_description     = "Subnet group for RDS instance ${var.rds_name}"
   subnet_ids                      = var.subnet_ids
 
-  # The engine's default parameter group and option group, as before the
-  # module. A custom group needs the parameter group family and the major
-  # engine version, and both differ per engine and version.
+  # Use the engine defaults. Custom groups depend on the parameter group
+  # family and the engine's major version.
   create_db_parameter_group = false
   create_db_option_group    = false
 

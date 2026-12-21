@@ -19,11 +19,9 @@ from config0_publisher.terraform import TFConstructor
 
 
 def run(stackargs):
-
-    # instantiate authoring stack
+    """Declare an S3 bucket with optional versioning and expiration rules."""
     stack = newStack(stackargs)
 
-    # Add default variables
     stack.parse.add_required(key="bucket",
                              tags="resource,db,tfvar",
                              types="str")
@@ -51,7 +49,7 @@ def run(stackargs):
     stack.parse.add_optional(key="noncurrent_version_expiration",
                              tags="resource,tfvar",
                              default=None,
-                             types="int")  # days; terraform variable is type number (was mis-declared bool)
+                             types="int")  # Retention in days.
 
     stack.parse.add_optional(key="expire_days",
                              tags="resource,db,tfvar",
@@ -62,24 +60,21 @@ def run(stackargs):
                              tags="tfvar,db,resource,tf_exec_env",
                              types="str")
 
-    # add execgroup
     stack.add_execgroup("config0-hub:::aws_storage::buckets",
                         "tf_execgroup")
-
-    # Add substack
     stack.add_substack("config0-hub:::config0_core::tf_executor")
 
-    # initialize Variables in stack
     stack.init_variables()
     stack.init_execgroups()
     stack.init_substacks()
 
-    # use the terraform constructor (helper)
-    tf = TFConstructor(stack=stack,
-                       execgroup_name=stack.tf_execgroup.name,
-                       provider="aws",
-                       resource_name=stack.bucket,
-                       resource_type="cloud_storage")
+    tf = TFConstructor(
+        stack=stack,
+        execgroup_name=stack.tf_execgroup.name,
+        provider="aws",
+        resource_name=stack.bucket,
+        resource_type="cloud_storage"
+    )
 
     tf.include(values={
         "aws_default_region": stack.aws_default_region,
@@ -90,8 +85,6 @@ def run(stackargs):
     tf.include(maps={"id": "arn"})
     tf.output(keys=["arn"])
 
-    # finalize the tf_executor
-    stack.tf_executor.insert(display=True,
-                             **tf.get())
+    stack.tf_executor.insert(display=True, **tf.get())
 
     return stack.get_results()

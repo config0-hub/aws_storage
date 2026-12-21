@@ -1,11 +1,11 @@
 variable "aws_default_region" {
-  description = "The AWS region where resources will be created"
+  description = "AWS region for the provider"
   type        = string
   default     = "us-east-1"
 }
 
 variable "cache_name" {
-  description = "The replication group id of the ElastiCache cache"
+  description = "ElastiCache replication group ID"
   type        = string
   default     = "test-cache"
 }
@@ -17,7 +17,7 @@ variable "cache_subnet_name" {
 }
 
 variable "user_group_id" {
-  description = "The id of the ElastiCache user group attached to the cache"
+  description = "ID of the user group attached to the replication group"
   type        = string
   default     = "test-cache-users"
 }
@@ -41,7 +41,7 @@ variable "engine_version" {
 }
 
 variable "node_type" {
-  description = "The node type of the cache nodes"
+  description = "Instance type for each cache node"
   type        = string
   default     = "cache.t4g.micro"
 }
@@ -59,8 +59,8 @@ variable "port" {
 }
 
 variable "security_group_ids" {
-  type        = list(string)
   description = "List of VPC security group IDs to associate with the cache"
+  type        = list(string)
 }
 
 variable "subnet_ids" {
@@ -69,7 +69,7 @@ variable "subnet_ids" {
 }
 
 variable "cloud_tags" {
-  description = "Additional tags as a map to apply to all resources"
+  description = "Default tags for AWS resources that support tagging"
   type        = map(string)
   default     = {}
 }

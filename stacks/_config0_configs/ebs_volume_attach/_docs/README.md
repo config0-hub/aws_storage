@@ -1,7 +1,7 @@
 # AWS EBS Volume Attachment
 
 ## Description
-This stack attaches an existing EBS volume to an EC2 instance. It retrieves the instance and volume IDs using the provided hostname and volume name, then creates the attachment using Terraform.
+The stack finds the server by hostname and the EBS volume by name in the selected region. Both must be in the same Availability Zone. The stack attaches the volume without formatting or mounting it.
 
 ## Variables
 
@@ -16,8 +16,8 @@ This stack attaches an existing EBS volume to an EC2 instance. It retrieves the 
 | Name | Description | Default |
 |------|-------------|---------|
 | volume_name | Storage volume name | `<hostname>-data` |
-| device_name | Configuration for device name | `/dev/xvdc` |
-| aws_default_region | Default AWS region | `eu-west-1` |
+| device_name | EC2 attachment device name | `/dev/xvdc` |
+| aws_default_region | AWS region | `eu-west-1` |
 
 ## Dependencies
 

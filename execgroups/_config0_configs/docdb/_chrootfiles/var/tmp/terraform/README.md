@@ -1,16 +1,8 @@
 # AWS DocumentDB Module
 
-This OpenTofu module creates an AWS DocumentDB cluster with one instance and a dedicated subnet group.
+This module creates a DocumentDB cluster with a dedicated subnet group and one instance. By default it uses engine version `5.0.2`, a `db.t3.medium` instance and encrypted storage. The default parameter group enables TLS.
 
-## Features
-
-- Creates an encrypted DocumentDB 5.0 cluster with one `db.t3.medium` instance
-- Sets up a dedicated subnet group for the cluster
-- TLS on: the cluster uses the engine's default parameter group, which enables tls
-- No final snapshot on deletion and no deletion protection by default; the stack sets both
-- DocumentDB makes the master password and keeps it in AWS Secrets Manager
-  (`manage_master_user_password = true`). DocumentDB rotates it every seven days by default
-  and deletes it with the cluster. No password variable exists.
+DocumentDB manages the master password in Secrets Manager, rotates it every seven days by default and deletes the secret with the cluster. By default the cluster has no deletion protection and skips the final snapshot.
 
 ## Usage
 
@@ -23,7 +15,7 @@ module "docdb" {
   db_name         = "app"
   master_username = "admin"
 
-  subnet_ids         = ["subnet-1234abcd", "subnet-5678efgh"]
+  subnet_ids         = ["subnet-1234abcd", "subnet-5678efab"]
   security_group_ids = ["sg-1234abcd"]
 
   cloud_tags = {
@@ -36,6 +28,7 @@ module "docdb" {
 
 - OpenTofu or Terraform >= 1.1.0
 - AWS Provider `~> 6.28` (`manage_master_user_password` on `aws_docdb_cluster` needs 5.98.0 or later)
+- Random Provider `~> 3.0`
 
 ## Variables
 
@@ -52,9 +45,9 @@ module "docdb" {
 | instance_class | The instance class of the cluster instance | `string` | `"db.t3.medium"` | no |
 | port | The port on which the cluster accepts connections | `number` | `27017` | no |
 | storage_encrypted | Specifies whether the cluster is encrypted at rest | `bool` | `true` | no |
-| skip_final_snapshot | Determines whether a final snapshot is created before the cluster is deleted | `bool` | `true` | no |
+| skip_final_snapshot | Set to `false` to take a final snapshot before deleting the cluster. The snapshot name combines the cluster name, `-final-` and a random suffix. | `bool` | `true` | no |
 | deletion_protection | Whether the DocumentDB cluster refuses to be deleted | `bool` | `false` | no |
-| cloud_tags | Additional tags as a map to apply to all resources | `map(string)` | `{}` | no |
+| cloud_tags | Default tags for AWS resources that support tagging | `map(string)` | `{}` | no |
 
 ## Outputs
 
@@ -77,8 +70,7 @@ module "docdb" {
 
 ## Security Considerations
 
-- The master password never passes through this module; read it from the secret at
-  `master_user_secret_arn`, and grant read access to that secret to whatever connects
+- Grant access to the secret identified by `master_user_secret_arn` only to callers that need the master credentials.
 
 ## License
 

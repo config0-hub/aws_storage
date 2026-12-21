@@ -1,19 +1,21 @@
 # AWS ElastiCache Stack
 
 ## Description
-This stack creates an AWS ElastiCache replication group, Redis OSS 7.1 on one `cache.t4g.micro` node by default, cluster mode off, encrypted at rest and in transit, with a dedicated subnet group, security groups, and an RBAC user group `<cache_name>-users` whose only user is a disabled `default` user. The resource row carries `cache_name`, `cache_type` (`replication_group`), `user_group_id` and `engine`, the target fields and engine an `elasticache_access` grant takes.
+The stack creates an encrypted ElastiCache replication group with cluster mode off. Supply existing security groups in `sg_id`. The default is Redis OSS 7.1 on one `cache.t4g.micro` node.
+
+The stack creates a subnet group and a user group named `<cache_name>-users`. The user group starts with a disabled `default` user. Use the resource record's `cache_name`, `cache_type`, `user_group_id` and `engine` in the ElastiCache access request.
 
 ## Variables
 
-### Required Variables
+### Required variables
 
 | Name | Description | Default |
 |------|-------------|---------|
 | subnet_ids | Subnet ID list | &nbsp; |
 | sg_id | Security group ID | &nbsp; |
-| cache_name | Replication group id | &nbsp; |
+| cache_name | Replication group ID | &nbsp; |
 
-### Optional Variables
+### Optional variables
 
 | Name | Description | Default |
 |------|-------------|---------|
@@ -22,7 +24,7 @@ This stack creates an AWS ElastiCache replication group, Redis OSS 7.1 on one `c
 | node_type | Cache node type | `cache.t4g.micro` |
 | num_cache_clusters | Number of cache nodes; more than 1 turns on automatic failover | `1` |
 | port | Cache port | `6379` |
-| aws_default_region | Default AWS region | `eu-west-1` |
+| aws_default_region | AWS region | `eu-west-1` |
 
 When `engine` is `valkey`, set `engine_version` to 7.2 or later; the default `7.1` is Redis OSS only.
 

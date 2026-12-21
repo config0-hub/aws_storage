@@ -1,19 +1,19 @@
 # AWS ECR Repository Stack
 
 ## Description
-This stack creates and manages Amazon ECR (Elastic Container Registry) repositories in AWS. It can create a new repository or import an existing one that's not already tracked in Config0.
+The stack checks Config0 for the repository in the execution account. If Config0 already has a record, the stack reports it. If the repository exists only in ECR, the stack records it without importing it into Terraform state. Only a missing repository requires a Terraform order.
 
 ## Variables
 
-### Required Variables
+### Required variables
 | Name | Description | Default |
 |------|-------------|---------|
 | ecr_repo | Name of the ECR repository | &nbsp; |
 
-### Optional Variables
+### Optional variables
 | Name | Description | Default |
 |------|-------------|---------|
-| aws_default_region | Default AWS region | eu-west-1 |
+| aws_default_region | AWS region | `eu-west-1` |
 
 ## Dependencies
 

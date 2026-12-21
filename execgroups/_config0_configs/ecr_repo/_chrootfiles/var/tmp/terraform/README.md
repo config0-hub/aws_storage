@@ -1,25 +1,17 @@
 # AWS ECR Repository Terraform Module
 
-This module creates an AWS Elastic Container Registry (ECR) repository with a configurable lifecycle policy and security settings.
-
-## Features
-
-- Creates an ECR repository with configurable settings
-- Configures image tag mutability
-- Sets up image scanning on push
-- Implements AES256 encryption
-- Configures a lifecycle policy to manage image retention
+This module creates an ECR repository with AES256 encryption and a lifecycle policy. New image tags are mutable by default, and ECR scans images on push unless you disable `scan_on_push`.
 
 ## Usage
 
 ```hcl
 module "ecr" {
-  source = "path/to/module"
+  source = "./path/to/module"
 
   ecr_repo             = "my-application"
   image_tag_mutability = "IMMUTABLE"
   scan_on_push         = true
-  
+
   tags = {
     Environment = "production"
     Team        = "platform"
@@ -36,8 +28,8 @@ module "ecr" {
 | image_tag_mutability | The tag mutability setting for the repository. Valid values are MUTABLE or IMMUTABLE | `string` | `"MUTABLE"` | no |
 | tags | A map of tags to assign to the ECR repository | `map(string)` | `{}` | no |
 | scan_on_push | Indicates whether images are scanned after being pushed to the repository | `bool` | `true` | no |
-| cloud_tags | Additional tags as a map | `map(string)` | `{}` | no |
-| lifecycle_policy | JSON formatted ECR lifecycle policy to apply to the repository | `string` | See default in variables section | no |
+| cloud_tags | Default tags for AWS resources that support tagging | `map(string)` | `{}` | no |
+| lifecycle_policy | JSON formatted ECR lifecycle policy to apply to the repository | `string` | See `variables.tf` | no |
 
 ## Outputs
 
@@ -45,11 +37,12 @@ module "ecr" {
 |------|-------------|
 | registry_id | The registry ID where the repository was created |
 | repository_url | The URL of the repository |
+| repository_uri | Alias for `repository_url` |
 | arn | Full ARN of the repository |
 
 ## Default Lifecycle Policy
 
-The default lifecycle policy will retain the last 15 images tagged with either "test" or "dev" prefixes and expire any additional images.
+The default rule selects images with tags matching both the `test` and `dev` prefixes. ECR expires the oldest matching images when more than 15 match.
 
 ## License
 

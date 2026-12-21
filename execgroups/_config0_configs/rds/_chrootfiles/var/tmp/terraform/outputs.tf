@@ -23,17 +23,17 @@ output "availability_zone" {
 }
 
 output "allocated_storage" {
-  description = "The amount of allocated storage for the RDS instance"
+  description = "Storage allocated to the DB instance in GiB"
   value       = var.allocated_storage
 }
 
 output "instance_class" {
-  description = "The instance class of the RDS instance"
+  description = "RDS DB instance class"
   value       = var.instance_class
 }
 
 output "performance_insights_enabled" {
-  description = "Whether Performance Insights are enabled on the RDS instance"
+  description = "Always false. This module does not enable Performance Insights."
   # The module's default: this execgroup never turns Performance Insights on.
   value = false
 }
@@ -74,6 +74,6 @@ output "port" {
 }
 
 output "master_user_secret_arn" {
-  description = "The ARN of the Secrets Manager secret that holds the master user name and password"
+  description = "ARN of the Secrets Manager secret containing the master credentials"
   value       = module.db.db_instance_master_user_secret_arn
 }

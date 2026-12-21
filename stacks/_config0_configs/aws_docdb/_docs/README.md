@@ -1,11 +1,13 @@
 # AWS DocumentDB Stack
 
 ## Description
-This stack creates an AWS DocumentDB 5.0 cluster with one instance, a dedicated subnet group, security groups, encryption at rest and TLS. DocumentDB makes the master password and keeps it in AWS Secrets Manager; the stack never makes, takes or publishes it. The resource row carries `db_endpoint`, `db_port` and `db_name`, the target fields a `docdb_access` grant takes, and `master_user_secret_arn`, the secret the grant reads the admin login from.
+The stack creates one DocumentDB instance in a cluster with a dedicated subnet group. Supply existing security groups in `sg_id`. Storage encryption is on by default, and the default parameter group enables TLS.
+
+DocumentDB manages the master password in Secrets Manager. Supply `db_endpoint`, `db_port` and `db_name` in the DocumentDB access request. The SaaS API looks up `master_user_secret_arn` on the matching DocumentDB resource record and passes it to `docdb_access`. The run displays `master_username` but never the password.
 
 ## Variables
 
-### Required Variables
+### Required variables
 
 | Name | Description | Default |
 |------|-------------|---------|
@@ -13,7 +15,7 @@ This stack creates an AWS DocumentDB 5.0 cluster with one instance, a dedicated 
 | sg_id | Security group ID | &nbsp; |
 | docdb_name | Cluster identifier | &nbsp; |
 
-### Optional Variables
+### Optional variables
 
 | Name | Description | Default |
 |------|-------------|---------|
@@ -22,12 +24,12 @@ This stack creates an AWS DocumentDB 5.0 cluster with one instance, a dedicated 
 | instance_class | Cluster instance type | `db.t3.medium` |
 | port | Cluster port | `27017` |
 | storage_encrypted | Enable storage encryption | `true` |
-| skip_final_snapshot | Skip final snapshot on deletion | `true` |
+| skip_final_snapshot | Set to `false` to take a final snapshot before deleting the cluster. | `true` |
 | deletion_protection | Refuse to delete the cluster | `false` |
-| master_username | Cluster admin username | `None` |
-| aws_default_region | Default AWS region | `eu-west-1` |
-| publish_creds | Publish the ARN of the Secrets Manager secret that holds the master user name and password (`master_user_secret_arn`) to the config0 SaaS UI | `None` |
-| publish_to_saas | Boolean to publish values to config0 SaaS UI, including `master_user_secret_arn` | `None` |
+| master_username | Admin username. Defaults to `DB_MASTER_USERNAME` or a generated name | `None` |
+| aws_default_region | AWS region | `eu-west-1` |
+| publish_creds | Select `master_user_secret_arn` for display when publishing is enabled. | `None` |
+| publish_to_saas | Omit to publish the normal outputs. Set `true` to include the secret ARN or `false` to hide all outputs from this resource. | `None` |
 
 ## Dependencies
 

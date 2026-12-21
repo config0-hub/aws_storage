@@ -1,34 +1,33 @@
 variable "aws_default_region" {
+  description = "AWS region for the provider"
   type        = string
-  description = "The AWS region where resources will be created (e.g., ap-southeast-1)"
 }
 
 variable "availability_zone" {
+  description = "Availability Zone of the EBS volume and any EC2 instance that attaches it"
   type        = string
-  description = "The availability zone where the EBS volume will be created"
 }
 
 variable "volume_size" {
-  type        = number
   description = "The size of the EBS volume in GiB"
+  type        = number
   default     = 10
 }
 
 variable "volume_name" {
+  description = "Name tag for the encrypted EBS volume"
   type        = string
-  description = "The name to assign to the EBS volume"
   default     = "data"
 }
 
 variable "volume_type" {
+  description = "EBS volume type, such as gp2 or gp3. This module does not set the IOPS required to create io1 or io2 volumes."
   type        = string
-  description = "The type of EBS volume (gp2, gp3, io1, io2, sc1, st1, standard)"
   default     = "gp2"
 }
 
 variable "cloud_tags" {
-  description = "Additional tags to apply to the EBS volume as a map"
+  description = "Default tags for AWS resources that support tagging"
   type        = map(string)
   default     = {}
 }
-

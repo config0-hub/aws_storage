@@ -12,8 +12,8 @@ resource "aws_ecr_repository" "ecr_repository" {
   }
 }
 
+# The lifecycle policy controls image expiration independently of tag mutability.
 resource "aws_ecr_lifecycle_policy" "lifecycle_policy" {
   repository = aws_ecr_repository.ecr_repository.name
   policy     = var.lifecycle_policy
 }
-

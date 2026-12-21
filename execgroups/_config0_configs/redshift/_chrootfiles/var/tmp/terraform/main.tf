@@ -1,3 +1,8 @@
+resource "random_id" "final_snapshot" {
+  count       = var.skip_final_snapshot ? 0 : 1
+  byte_length = 8
+}
+
 # The Redshift cluster and its cluster subnet group, through the community module.
 module "redshift" {
   source  = "terraform-aws-modules/redshift/aws"
@@ -12,25 +17,21 @@ module "redshift" {
   database_name   = var.db_name
   master_username = var.master_username
 
-  # Redshift makes the master password, keeps it in AWS Secrets Manager and
-  # deletes it with the cluster. Config0 never makes, sees or stores it.
-  # Rotation is what Redshift does by default for this secret, every 30 days:
-  # the module's manage_master_password_rotation stays false and adds no
-  # schedule.
+  # Redshift manages the password in Secrets Manager and deletes it with
+  # the cluster. Keep the default 30-day rotation schedule.
   manage_master_password = true
 
   vpc_security_group_ids = var.security_group_ids
 
   # From the stack: the provider's own defaults differ by provider version,
   # and a destroy with skip_final_snapshot false needs a snapshot name.
-  publicly_accessible = var.publicly_accessible
-  encrypted           = var.encrypted
-  skip_final_snapshot = var.skip_final_snapshot
+  publicly_accessible       = var.publicly_accessible
+  encrypted                 = var.encrypted
+  skip_final_snapshot       = var.skip_final_snapshot
+  final_snapshot_identifier = var.skip_final_snapshot ? null : "${var.redshift_name}-final-${random_id.final_snapshot[0].hex}"
 
-  # As before the module: the stack's security group, the default parameter
-  # group, and a maintenance window AWS picks. The module would otherwise
-  # make a security group and a redshift-2.0 parameter group, and fix the
-  # window at sat:10:00-sat:10:30. A null here is passed on as null.
+  # Use the supplied security groups and the default parameter group.
+  # Pass null so AWS chooses the maintenance window.
   create_security_group        = false
   create_parameter_group       = false
   preferred_maintenance_window = null

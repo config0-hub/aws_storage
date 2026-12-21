@@ -5,7 +5,7 @@ variable "db_name" {
 }
 
 variable "aws_default_region" {
-  description = "The AWS region where resources will be created"
+  description = "AWS region for the provider"
   type        = string
   default     = "us-east-1"
 }
@@ -30,8 +30,8 @@ variable "rds_master_username" {
 }
 
 variable "security_group_ids" {
-  type        = list(string)
   description = "List of VPC security group IDs to associate with the RDS instance"
+  type        = list(string)
 }
 
 variable "subnet_ids" {
@@ -40,7 +40,7 @@ variable "subnet_ids" {
 }
 
 variable "allocated_storage" {
-  description = "The allocated storage size in gibibytes (GiB)"
+  description = "Storage allocated to the DB instance in GiB"
   type        = number
   default     = 10
 }
@@ -58,7 +58,7 @@ variable "engine_version" {
 }
 
 variable "instance_class" {
-  description = "The instance type of the RDS instance"
+  description = "RDS DB instance class"
   type        = string
   default     = "db.t3.micro"
 }
@@ -94,13 +94,13 @@ variable "iam_database_authentication_enabled" {
 }
 
 variable "storage_type" {
-  description = "The type of storage to be used by the RDS instance (gp2, gp3, io1, standard)"
+  description = "Choose a storage type that does not require an explicit IOPS value, such as gp2. This module does not set iops."
   type        = string
   default     = "gp2"
 }
 
 variable "skip_final_snapshot" {
-  description = "Determines whether a final DB snapshot is created before the DB instance is deleted"
+  description = "Skip the final snapshot on deletion"
   type        = bool
   default     = true
 }
@@ -124,26 +124,25 @@ variable "auto_minor_version_upgrade" {
 }
 
 variable "cloud_tags" {
-  description = "Additional tags as a map to apply to all resources"
+  description = "Default tags for AWS resources that support tagging"
   type        = map(string)
   default     = {}
 }
 
 variable "backup_retention_period" {
-  description = "The days to retain backups for"
+  description = "Number of days to retain automated backups"
   type        = number
   default     = 1
 }
 
 variable "backup_window" {
-  description = "The daily time range during which automated backups are created"
+  description = "Daily UTC window for automated backups"
   type        = string
   default     = "10:22-11:22"
 }
 
 variable "maintenance_window" {
-  description = "The window to perform maintenance in"
+  description = "Weekly UTC window for instance maintenance"
   type        = string
   default     = "Mon:00:00-Mon:03:00"
 }
-

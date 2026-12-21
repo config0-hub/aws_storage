@@ -1,17 +1,17 @@
 variable "db_name" {
-  description = "The name of the first database created when the cluster is created"
+  description = "Name of the initial database"
   type        = string
   default     = "dev"
 }
 
 variable "aws_default_region" {
-  description = "The AWS region where resources will be created"
+  description = "AWS region for the provider"
   type        = string
   default     = "us-east-1"
 }
 
 variable "redshift_name" {
-  description = "The cluster identifier of the Redshift cluster"
+  description = "Redshift cluster identifier"
   type        = string
   default     = "test-redshift"
 }
@@ -29,8 +29,8 @@ variable "master_username" {
 }
 
 variable "security_group_ids" {
-  type        = list(string)
   description = "List of VPC security group IDs to associate with the Redshift cluster"
+  type        = list(string)
 }
 
 variable "subnet_ids" {
@@ -45,7 +45,7 @@ variable "node_type" {
 }
 
 variable "number_of_nodes" {
-  description = "The number of compute nodes; 1 makes a single-node cluster"
+  description = "Number of compute nodes, excluding any separate leader node"
   type        = number
   default     = 1
 }
@@ -69,13 +69,13 @@ variable "encrypted" {
 }
 
 variable "skip_final_snapshot" {
-  description = "Determines whether a final snapshot is created before the cluster is deleted"
+  description = "Set to false to take a final snapshot before deleting the cluster."
   type        = bool
   default     = true
 }
 
 variable "cloud_tags" {
-  description = "Additional tags as a map to apply to all resources"
+  description = "Default tags for AWS resources that support tagging"
   type        = map(string)
   default     = {}
 }

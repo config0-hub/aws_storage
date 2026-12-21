@@ -1,5 +1,5 @@
 output "availability_zone" {
-  description = "The availability zone where the EBS volume is created"
+  description = "Availability Zone of the EBS volume and any EC2 instance that attaches it"
   value       = var.availability_zone
 }
 
@@ -9,6 +9,6 @@ output "arn" {
 }
 
 output "volume_id" {
-  description = "The ID of the created EBS volume"
+  description = "EBS volume ID to use for an EC2 attachment"
   value       = aws_ebs_volume.data-vol.id
 }

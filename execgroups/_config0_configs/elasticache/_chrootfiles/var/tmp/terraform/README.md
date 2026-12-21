@@ -1,13 +1,8 @@
 # AWS ElastiCache Module
 
-This OpenTofu module creates an AWS ElastiCache replication group (Redis OSS or Valkey, cluster mode off) with a dedicated subnet group and an RBAC user group.
+This module creates an ElastiCache replication group with cluster mode off, a dedicated subnet group and encryption at rest and in transit. It starts with one `cache.t4g.micro` node by default. Two or more nodes enable automatic failover.
 
-## Features
-
-- Creates a replication group, one `cache.t4g.micro` node by default
-- Encrypted at rest and in transit
-- Sets up a dedicated cache subnet group
-- Attaches a user group whose only user is a disabled `default` user, so the cache has no open-access user; an access grant adds its IAM-authenticated user to the group
+The user group starts with a disabled `default` user. An `elasticache_access` grant can add IAM-authenticated users. The module ignores later changes to group membership so that reapplying the module preserves those grants.
 
 ## Usage
 
@@ -18,9 +13,9 @@ module "elasticache" {
   cache_name            = "my-cache"
   cache_subnet_name     = "my-cache-subnet"
   user_group_id         = "my-cache-users"
-  default_user_password = "a-long-random-password"
+  default_user_password = var.default_user_password
 
-  subnet_ids         = ["subnet-1234abcd", "subnet-5678efgh"]
+  subnet_ids         = ["subnet-1234abcd", "subnet-5678efab"]
   security_group_ids = ["sg-1234abcd"]
 
   cloud_tags = {
@@ -31,17 +26,17 @@ module "elasticache" {
 
 ## Requirements
 
-- OpenTofu >= 1.8.8
-- AWS Provider
+- OpenTofu or Terraform `>= 1.1.0`
+- AWS provider `~> 5.0`
 
 ## Variables
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
 | aws_default_region | The AWS region where resources will be created | `string` | `"us-east-1"` | no |
-| cache_name | The replication group id of the ElastiCache cache | `string` | `"test-cache"` | no |
+| cache_name | ElastiCache replication group ID | `string` | `"test-cache"` | no |
 | cache_subnet_name | The name of the ElastiCache subnet group | `string` | `"cache_subnet_name"` | no |
-| user_group_id | The id of the ElastiCache user group attached to the cache | `string` | `"test-cache-users"` | no |
+| user_group_id | ID of the attached user group | `string` | `"test-cache-users"` | no |
 | default_user_password | Password of the disabled default user in the user group | `string` | n/a | yes |
 | engine | The cache engine, redis or valkey | `string` | `"redis"` | no |
 | engine_version | The engine version; IAM authentication needs Redis OSS 7 or later, or Valkey 7.2 or later | `string` | `"7.1"` | no |
@@ -50,15 +45,15 @@ module "elasticache" {
 | port | The port on which the cache accepts connections | `number` | `6379` | no |
 | security_group_ids | List of VPC security group IDs to associate with the cache | `list(string)` | n/a | yes |
 | subnet_ids | List of subnet IDs to include in the cache subnet group | `list(string)` | n/a | yes |
-| cloud_tags | Additional tags as a map to apply to all resources | `map(string)` | `{}` | no |
+| cloud_tags | Default tags for AWS resources that support tagging | `map(string)` | `{}` | no |
 
 ## Outputs
 
 | Name | Description |
 |------|-------------|
-| cache_name | The replication group id of the ElastiCache cache |
+| cache_name | ElastiCache replication group ID |
 | cache_type | The ElastiCache cache type, always `replication_group` |
-| user_group_id | The id of the ElastiCache user group attached to the cache |
+| user_group_id | ID of the attached user group |
 | engine | The cache engine |
 | engine_version | The running engine version of the cache |
 | arn | The ARN of the ElastiCache replication group |

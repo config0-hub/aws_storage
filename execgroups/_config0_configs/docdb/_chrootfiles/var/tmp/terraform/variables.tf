@@ -5,13 +5,13 @@ variable "db_name" {
 }
 
 variable "aws_default_region" {
-  description = "The AWS region where resources will be created"
+  description = "AWS region for the provider"
   type        = string
   default     = "us-east-1"
 }
 
 variable "docdb_name" {
-  description = "The cluster identifier of the DocumentDB cluster"
+  description = "DocumentDB cluster identifier"
   type        = string
   default     = "test-docdb"
 }
@@ -29,8 +29,8 @@ variable "master_username" {
 }
 
 variable "security_group_ids" {
-  type        = list(string)
   description = "List of VPC security group IDs to associate with the DocumentDB cluster"
+  type        = list(string)
 }
 
 variable "subnet_ids" {
@@ -45,7 +45,7 @@ variable "engine_version" {
 }
 
 variable "instance_class" {
-  description = "The instance class of the cluster instance"
+  description = "Instance class for the single DocumentDB instance"
   type        = string
   default     = "db.t3.medium"
 }
@@ -63,7 +63,7 @@ variable "storage_encrypted" {
 }
 
 variable "skip_final_snapshot" {
-  description = "Determines whether a final snapshot is created before the cluster is deleted"
+  description = "Set to false to take a final snapshot before deleting the cluster."
   type        = bool
   default     = true
 }
@@ -75,7 +75,7 @@ variable "deletion_protection" {
 }
 
 variable "cloud_tags" {
-  description = "Additional tags as a map to apply to all resources"
+  description = "Default tags for AWS resources that support tagging"
   type        = map(string)
   default     = {}
 }

@@ -4,25 +4,25 @@ variable "bucket" {
 }
 
 variable "aws_default_region" {
-  description = "AWS region where resources will be created"
+  description = "AWS region for the provider"
   type        = string
   default     = "us-east-1"
 }
 
 variable "enable_lifecycle" {
-  description = "Whether to enable lifecycle rules for the S3 bucket"
+  description = "Enable the lifecycle rule. Set at least one expiration period when enabled."
   type        = bool
   default     = false
 }
 
 variable "expire_days" {
-  description = "Number of days after which objects should expire"
+  description = "Days before current objects expire, or null to omit this action"
   type        = number
   default     = null
 }
 
 variable "noncurrent_version_expiration" {
-  description = "Number of days after which non-current object versions should expire"
+  description = "Days to retain noncurrent object versions, or null to omit this action"
   type        = number
   default     = null
 }
@@ -40,13 +40,13 @@ variable "versioning" {
 }
 
 variable "force_destroy" {
-  description = "Whether to force destroy the bucket even if it contains objects"
+  description = "Allow Terraform to delete a nonempty bucket and its contents on destroy"
   type        = bool
   default     = false
 }
 
 variable "cloud_tags" {
-  description = "Additional tags to apply to resources"
+  description = "Default tags for AWS resources that support tagging"
   type        = map(string)
   default     = {}
 }

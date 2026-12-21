@@ -1,23 +1,23 @@
 # AWS DynamoDB Stack
 
 ## Description
-This stack creates and manages an AWS DynamoDB table using Terraform.
+The stack creates a DynamoDB table with a string partition key. DynamoDB uses the `expire_at` attribute for TTL. The run displays the billing mode, table ARN and partition key name.
 
 ## Variables
 
-### Required Variables
+### Required variables
 
 | Name | Description | Default |
 |------|-------------|---------|
-| dynamodb_name | Configuration for DynamoDB table name | &nbsp; |
+| dynamodb_name | DynamoDB table name | &nbsp; |
 
-### Optional Variables
+### Optional variables
 
 | Name | Description | Default |
 |------|-------------|---------|
-| hash_key | Configuration for hash key | `_id` |
-| billing_mode | Configuration for billing mode | `PAY_PER_REQUEST` |
-| aws_default_region | Default AWS region | `eu-west-1` |
+| hash_key | String partition key name | `_id` |
+| billing_mode | Table billing mode | `PAY_PER_REQUEST` |
+| aws_default_region | AWS region | `eu-west-1` |
 
 ## Dependencies
 

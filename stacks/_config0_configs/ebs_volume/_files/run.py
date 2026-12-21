@@ -19,12 +19,12 @@ from config0_publisher.terraform import TFConstructor
 
 
 def _determine_avail_zone(stack):
+    """Use the target server's zone unless the caller supplied one."""
 
     if stack.get_attr("availability_zone"):
         return
 
-    # we lookup instance_id or hostname
-    # and use the available zone from the instance
+    # Prefer the instance ID over the hostname when looking up the server zone.
     _lookup = {"must_be_one": True,
                "resource_type": "server"}
     match = {}
@@ -53,11 +53,9 @@ def _determine_avail_zone(stack):
 
 
 def run(stackargs):
-
-    # instantiate authoring stack
+    """Declare an encrypted EBS volume in the supplied or inferred zone."""
     stack = newStack(stackargs)
 
-    # Add default variables
     stack.parse.add_required(key="volume_name",
                              tags="tfvar,db",
                              types="str")
@@ -85,14 +83,10 @@ def run(stackargs):
                              tags="tfvar,db,resource,tf_exec_env",
                              types="str")
 
-    # Add execgroup
     stack.add_execgroup("config0-hub:::aws_storage::ebs_volume",
                         "tf_execgroup")
-
-    # Add substack
     stack.add_substack("config0-hub:::config0_core::tf_executor")
 
-    # Initialize Variables in stack
     stack.init_variables()
     stack.init_execgroups()
     stack.init_substacks()
@@ -103,23 +97,20 @@ def run(stackargs):
         stack.logger.error(f"availability zone: {stack.availability_zone}")
         raise Exception("cannot determine availability zone")
 
-    # use the terraform constructor (helper)
-    # but this is optional
-    tf = TFConstructor(stack=stack,
-                       execgroup_name=stack.tf_execgroup.name,
-                       provider="aws",
-                       resource_name=stack.volume_name,
-                       resource_type="ebs_volume")
+    tf = TFConstructor(
+        stack=stack,
+        execgroup_name=stack.tf_execgroup.name,
+        provider="aws",
+        resource_name=stack.volume_name,
+        resource_type="ebs_volume"
+    )
 
     tf.include(values={
         "aws_default_region": stack.aws_default_region
     })
 
-    # resource output to show on saas ui
     tf.output(keys=["volume_id"])
 
-    # finalize the tf_executor
-    stack.tf_executor.insert(display=True,
-                             **tf.get())
+    stack.tf_executor.insert(display=True, **tf.get())
 
     return stack.get_results()
