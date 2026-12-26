@@ -19,14 +19,14 @@ DocumentDB manages the master password in Secrets Manager. Supply `db_endpoint`,
 
 | Name | Description | Default |
 |------|-------------|---------|
-| db_name | Database a grant targets | `_random` |
+| db_name | Database a grant targets. Unset, a name derived from the schedule, the same on every rerun | `None` |
 | engine_version | DocumentDB engine version; IAM authentication needs 5.0 | `5.0.2` |
 | instance_class | Cluster instance type | `db.t3.medium` |
 | port | Cluster port | `27017` |
 | storage_encrypted | Enable storage encryption | `true` |
 | skip_final_snapshot | Set to `false` to take a final snapshot before deleting the cluster. | `true` |
 | deletion_protection | Refuse to delete the cluster | `false` |
-| master_username | Admin username. Defaults to `DB_MASTER_USERNAME` or a generated name | `None` |
+| master_username | Admin username. Defaults to `DB_MASTER_USERNAME` or a name derived from the schedule, the same on every rerun | `None` |
 | aws_default_region | AWS region | `eu-west-1` |
 | publish_creds | Select `master_user_secret_arn` for display when publishing is enabled. | `None` |
 | publish_to_saas | Omit to publish the normal outputs. Set `true` to include the secret ARN or `false` to hide all outputs from this resource. | `None` |

@@ -17,7 +17,7 @@ The stack creates an RDS instance and a subnet group using the supplied subnets 
 
 | Name | Description | Default |
 |------|-------------|---------|
-| db_name | Database name | `_random` |
+| db_name | Database name. Unset, a name derived from the schedule, the same on every rerun | `None` |
 | allocated_storage | Allocated storage in GiB | `30` |
 | engine | Database engine | `MySQL` |
 | engine_version | Database engine version | `9.7` |
@@ -35,7 +35,7 @@ The stack creates an RDS instance and a subnet group using the supplied subnets 
 | backup_retention_period | Backup retention period in days | `1` |
 | backup_window | Preferred backup window | `10:22-11:22` |
 | maintenance_window | Preferred maintenance window | `Mon:00:00-Mon:03:00` |
-| rds_master_username | Admin username. Defaults to `DB_MASTER_USERNAME` or a generated name | `None` |
+| rds_master_username | Admin username. Defaults to `DB_MASTER_USERNAME` or a name derived from the schedule, the same on every rerun | `None` |
 | aws_default_region | AWS region | `eu-west-1` |
 | publish_creds | Select `master_user_secret_arn` for display when publishing is enabled. | `None` |
 | publish_to_saas | Omit to publish the normal outputs. Set `true` to include the secret ARN or `false` to hide all outputs from this resource. | `None` |

@@ -1,7 +1,18 @@
 # AWS ECR Repository Stack
 
+The draft changes to repository reuse and Rerun are pending live validation.
+Check that only the owning schedule exports Terraform for the repository.
+
 ## Description
-The stack checks Config0 for the repository in the execution account. If Config0 already has a record, the stack reports it. If the repository exists only in ECR, the stack records it without importing it into Terraform state. Only a missing repository requires a Terraform order.
+The stack checks Config0 for the repository in the execution account. The Terraform schedule that created the repository keeps its order on Rerun. Other schedules reuse it without a Terraform folder. A repository found only in ECR is recorded without importing it. A missing repository is created through Terraform.
+
+After a failed create, Rerun the owning run_definition to resume its state.
+Another run_definition may reuse the repository only after ECR confirms it exists.
+
+If Remove Run Workflow or Resources page Destroy will delete this ECR repository,
+stop pushes and copy wanted images elsewhere. Then delete all images and
+signatures from the repository being removed, because ECR refuses to delete a
+repository that still holds images.
 
 ## Variables
 

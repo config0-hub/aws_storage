@@ -15,7 +15,7 @@ The stack writes a parameter to AWS Systems Manager Parameter Store and displays
 
 | Name | Description | Default |
 |------|-------------|---------|
-| ssm_key | Parameter name or full path | `_random` |
+| ssm_key | Parameter name or full path. Unset, a name derived from the schedule, the same on every rerun | `None` |
 | ssm_type | Type of SSM parameter | `SecureString` |
 | ssm_description | Parameter description | `The parameter description` |
 | aws_default_region | AWS region | `eu-west-1` |

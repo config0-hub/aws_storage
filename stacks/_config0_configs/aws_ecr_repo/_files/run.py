@@ -76,27 +76,28 @@ def run(stackargs):
     stack.init_execgroups()
     stack.init_substacks()
 
-    # A recorded repository only needs a report order.
-    _repo = stack.get_resource(
+    records = stack.get_resource(
         name=stack.ecr_repo,
         resource_type="ecr_repo",
         provider="aws",
+        overlay_tfstate=False,
         match={"aws_account_id": os.environ["TARGET_AWS_ACCOUNT"]}
     )
 
-    if _repo:
-        msg = f'ECR repo name {stack.ecr_repo} exists - creation not needed'
-        stack.logger.debug(msg)
-        cmd = "sleep 1"
-        stack.add_external_cmd(cmd=cmd,
-                               order_type="report::shellout",
-                               human_description=msg,
-                               display=True,
-                               role="external/cli/execute")
-        return stack.get_results()
+    # Rerun must reproduce the owner's Terraform folder. Other schedules
+    # reuse the repository without adding a shell command to the replay graph.
+    owned = any(row.get("schedule_id") == stack.schedule_id and
+                (row.get("source_method") == "terraform" or row.get("install_unconfirmed"))
+                for row in records)
+    if records and not owned:
+        if any(not row.get("install_unconfirmed") for row in records):
+            return stack.get_results()
+        # A failed install can still own a partial state. Never replace its row.
+        if _get_ecr_repo(stack):
+            return stack.get_results()
+        raise ValueError("ECR creation was not confirmed. Rerun the owning Run Workflow first.")
 
-    # Check the target account before asking Terraform to create the repository.
-    values = _get_ecr_repo(stack)
+    values = None if records else _get_ecr_repo(stack)
 
     if values:
         inputargs = {
@@ -122,7 +123,6 @@ def run(stackargs):
 
         return stack.get_results()
 
-    # Only a missing repository needs a Terraform order.
     tf = TFConstructor(
         stack=stack,
         execgroup_name=stack.tf_execgroup.name,

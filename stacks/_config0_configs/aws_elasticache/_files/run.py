@@ -21,6 +21,7 @@ from config0_publisher.terraform import TFConstructor
 def run(stackargs):
     """Declare an ElastiCache replication group and its access control group."""
     stack = newStack(stackargs)
+    stack.archive.run_timeout = 3600
 
     stack.parse.add_required(key="subnet_ids")
 

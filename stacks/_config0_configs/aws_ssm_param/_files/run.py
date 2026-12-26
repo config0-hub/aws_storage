@@ -15,6 +15,8 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
+import hashlib
+
 from config0_publisher.terraform import TFConstructor
 
 
@@ -26,8 +28,8 @@ def run(stackargs):
                              tags="tfvar",
                              types="str")
 
-    stack.parse.add_required(key="ssm_key",
-                             default="_random",
+    stack.parse.add_optional(key="ssm_key",
+                             default=None,
                              tags="tfvar",
                              types="str")
 
@@ -53,9 +55,12 @@ def run(stackargs):
     stack.init_execgroups()
     stack.init_substacks()
 
-    if not stack.get_attr("ssm_description"):
-        stack.set_variable("ssm_description",
-                           f"The ssm parameter for key = {stack.ssm_key}")
+    # Unset, the key is derived from the schedule, so a rerun updates the same parameter.
+    if not stack.get_attr("ssm_key"):
+        stack.set_variable("ssm_key",
+                           hashlib.md5(f"{stack.schedule_id}:ssm_key".encode()).hexdigest()[:16],
+                           tags="tfvar",
+                           types="str")
 
     tf = TFConstructor(
         stack=stack,

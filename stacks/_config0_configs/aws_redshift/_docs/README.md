@@ -19,14 +19,14 @@ Supply `redshift_cluster` and `db_name` from the resource record when requesting
 
 | Name | Description | Default |
 |------|-------------|---------|
-| db_name | Name of the first database | `_random` |
+| db_name | Name of the first database. Unset, a name derived from the schedule, the same on every rerun | `None` |
 | node_type | Cluster node type | `ra3.large` |
 | number_of_nodes | Number of compute nodes; 1 is single-node | `1` |
 | port | Cluster port | `5439` |
 | publicly_accessible | Make cluster publicly accessible | `false` |
 | encrypted | Encrypt the cluster at rest | `true` |
 | skip_final_snapshot | Set to `false` to take a final snapshot before deleting the cluster. | `true` |
-| master_username | Admin username. Defaults to `DB_MASTER_USERNAME` or a generated name | `None` |
+| master_username | Admin username. Defaults to `DB_MASTER_USERNAME` or a name derived from the schedule, the same on every rerun | `None` |
 | aws_default_region | AWS region | `eu-west-1` |
 | publish_creds | Select `master_user_secret_arn` for display when publishing is enabled. | `None` |
 | publish_to_saas | Omit to publish the normal outputs. Set `true` to include the secret ARN or `false` to hide all outputs from this resource. | `None` |

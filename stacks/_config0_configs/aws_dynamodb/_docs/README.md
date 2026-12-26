@@ -16,7 +16,7 @@ The stack creates a DynamoDB table with a string partition key. DynamoDB uses th
 | Name | Description | Default |
 |------|-------------|---------|
 | hash_key | String partition key name | `_id` |
-| billing_mode | Table billing mode | `PAY_PER_REQUEST` |
+| billing_mode | Table billing mode. Use `PAY_PER_REQUEST`. The stack does not set the read and write capacities required for `PROVISIONED` | `PAY_PER_REQUEST` |
 | aws_default_region | AWS region | `eu-west-1` |
 
 ## Dependencies

@@ -15,12 +15,20 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
+import hashlib
+
 from config0_publisher.terraform import TFConstructor
+
+
+def _derived(stack, resource_name, key):
+    """Hex that stays the same on every run of the schedule."""
+    return hashlib.md5(f"{stack.schedule_id}:{resource_name}:{key}".encode()).hexdigest()
 
 
 def run(stackargs):
     """Declare a Redshift cluster and subnet group with an AWS-managed password."""
     stack = newStack(stackargs)
+    stack.archive.run_timeout = 3600
 
     stack.parse.add_required(key="subnet_ids")
 
@@ -33,7 +41,7 @@ def run(stackargs):
                              types="str")
 
     stack.parse.add_optional(key="db_name",
-                             default="_random",
+                             default=None,
                              tags="tfvar,db",
                              types="str")
 
@@ -108,7 +116,8 @@ def run(stackargs):
                        tags="tfvar",
                        types="list")
 
-    # Prefer the stack argument, then DB_MASTER_USERNAME, then a generated name.
+    # Prefer the stack argument, then DB_MASTER_USERNAME, then a name derived
+    # from the schedule, so a rerun keeps it and Terraform keeps the database.
     # The u prefix guarantees a leading letter.
     if not stack.get_attr("master_username") and stack.inputvars.get("DB_MASTER_USERNAME"):
         stack.set_variable("master_username",
@@ -117,8 +126,14 @@ def run(stackargs):
                            types="str")
     elif not stack.get_attr("master_username"):
         stack.set_variable("master_username",
-                           f"u{stack.random_id(size=19)}",
+                           f"u{_derived(stack, stack.redshift_name, 'master_username')[:19]}",
                            tags="tfvar",
+                           types="str")
+
+    if not stack.get_attr("db_name"):
+        stack.set_variable("db_name",
+                           f"d{_derived(stack, stack.redshift_name, 'db_name')[:15]}",
+                           tags="tfvar,db",
                            types="str")
 
     stack.set_variable("timeout", 2700)
