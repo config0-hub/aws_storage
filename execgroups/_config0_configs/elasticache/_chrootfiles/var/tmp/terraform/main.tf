@@ -49,7 +49,7 @@ resource "aws_elasticache_user_group" "default" {
     },
   )
 
-  # Keep users added by elasticache_access when this stack runs again.
+  # Keep users added by elasticache_access when this workflow runs again.
   lifecycle {
     ignore_changes = [user_ids]
   }

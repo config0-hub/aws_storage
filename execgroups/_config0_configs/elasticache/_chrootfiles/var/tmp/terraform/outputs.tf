@@ -1,5 +1,5 @@
 # cache_name, cache_type, user_group_id and engine are the names the
-# elasticache_access grant stack takes; the write-back puts every output on
+# elasticache_access grant workflow takes; the write-back puts every output on
 # the resource row under its output name.
 output "cache_name" {
   description = "ElastiCache replication group ID"

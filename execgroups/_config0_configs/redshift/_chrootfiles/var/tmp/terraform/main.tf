@@ -23,7 +23,7 @@ module "redshift" {
 
   vpc_security_group_ids = var.security_group_ids
 
-  # From the stack: the provider's own defaults differ by provider version,
+  # From the workflow: the provider's own defaults differ by provider version,
   # and a destroy with skip_final_snapshot false needs a snapshot name.
   publicly_accessible       = var.publicly_accessible
   encrypted                 = var.encrypted

@@ -33,7 +33,7 @@ module "db" {
   backup_window           = var.backup_window
   maintenance_window      = var.maintenance_window
 
-  # The stack decides whether to keep a final snapshot on deletion.
+  # The workflow decides whether to keep a final snapshot on deletion.
   skip_final_snapshot = var.skip_final_snapshot
   deletion_protection = var.deletion_protection
 
