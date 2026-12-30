@@ -18,86 +18,78 @@
 from config0_publisher.terraform import TFConstructor
 
 
-def _get_instance_id(workflow):
+def _get_instance_id(wf):
     _lookup = {
         "must_exists": True,
         "must_be_one": True,
         "resource_type": "server",
-        "hostname": workflow.hostname,
-        "match": {"region": workflow.aws_default_region}
+        "hostname": wf.vars.hostname,
+        "match": {"region": wf.vars.aws_default_region}
     }
 
-    return list(workflow.get_resource(**_lookup))[0]["instance_id"]
+    return list(wf.get_resource(**_lookup))[0]["instance_id"]
 
 
-def _get_volume_id(workflow):
+def _get_volume_id(wf):
     _lookup = {
         "must_exists": True,
         "must_be_one": True,
-        "name": workflow.volume_name,
+        "name": wf.vars.volume_name,
         "resource_type": "ebs_volume",
-        "match": {"region": workflow.aws_default_region}
+        "match": {"region": wf.vars.aws_default_region}
     }
 
-    return list(workflow.get_resource(**_lookup))[0]["volume_id"]
+    return list(wf.get_resource(**_lookup))[0]["volume_id"]
 
 
-def run(workflowargs):
+def run(wf):
     """Resolve the EC2 instance and EBS volume before requesting attachment."""
-    workflow = newWorkflow(workflowargs)
+    hostname = wf.required("hostname",
+                           tags="resource,db",
+                           types="str")
 
-    workflow.parse.add_required(key="hostname",
-                                tags="resource,db",
-                                types="str")
+    wf.optional("volume_name",
+                tags="resource,db",
+                default=None,
+                types="str")
 
-    workflow.parse.add_optional(key="volume_name",
-                                tags="resource,db",
-                                default=None,
-                                types="str")
+    wf.optional("device_name",
+                tags="tfvar,db,resource",
+                default="/dev/xvdc",
+                types="str")
 
-    workflow.parse.add_optional(key="device_name",
-                                tags="tfvar,db,resource",
-                                default="/dev/xvdc",
-                                types="str")
+    aws_default_region = wf.optional("aws_default_region",
+                                     default="eu-west-1",
+                                     tags="tfvar,db,resource,tf_exec_env",
+                                     types="str")
 
-    workflow.parse.add_optional(key="aws_default_region",
-                                default="eu-west-1",
-                                tags="tfvar,db,resource,tf_exec_env",
-                                types="str")
+    wf.add_execgroup("config0-hub:::aws_storage::attach_volume_to_ec2",
+                     "tf_execgroup")
+    wf.add_subworkflow("config0-hub:::config0_core::tf_executor")
 
-    workflow.add_execgroup("config0-hub:::aws_storage::attach_volume_to_ec2",
-                           "tf_execgroup")
-    workflow.add_subworkflow("config0-hub:::config0_core::tf_executor")
+    if not wf.get_attr("volume_name"):
+        wf.set_variable("volume_name",
+                        f"{hostname}-data",
+                        tags="resource")
 
-    workflow.init_variables()
-    workflow.init_execgroups()
-    workflow.init_subworkflows()
+    wf.set_variable("instance_id",
+                    _get_instance_id(wf),
+                    tags="resource,tfvar")
 
-    if not workflow.get_attr("volume_name"):
-        workflow.set_variable("volume_name",
-                              f"{workflow.hostname}-data",
-                              tags="resource")
-
-    workflow.set_variable("instance_id",
-                          _get_instance_id(workflow),
-                          tags="resource,tfvar")
-
-    workflow.set_variable("volume_id",
-                          _get_volume_id(workflow),
-                          tags="resource,tfvar")
+    wf.set_variable("volume_id",
+                    _get_volume_id(wf),
+                    tags="resource,tfvar")
 
     tf = TFConstructor(
-        workflow=workflow,
-        execgroup_name=workflow.tf_execgroup.name,
+        workflow=wf,
+        execgroup_name=wf.execgroups.tf_execgroup.name,
         provider="aws",
-        resource_name=f"attachment_{workflow.volume_name}",
+        resource_name=f"attachment_{wf.vars.volume_name}",
         resource_type="ebs_volume_attach"
     )
 
     tf.include(values={
-        "aws_default_region": workflow.aws_default_region
+        "aws_default_region": aws_default_region
     })
 
-    workflow.tf_executor.insert(display=True, **tf.get())
-
-    return workflow.get_results()
+    wf.workflows.tf_executor.insert(display=True, **tf.get())

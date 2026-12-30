@@ -18,73 +18,65 @@
 from config0_publisher.terraform import TFConstructor
 
 
-def run(workflowargs):
+def run(wf):
     """Declare an S3 bucket with optional versioning and expiration rules."""
-    workflow = newWorkflow(workflowargs)
+    bucket = wf.required("bucket",
+                         tags="resource,db,tfvar",
+                         types="str")
 
-    workflow.parse.add_required(key="bucket",
-                                tags="resource,db,tfvar",
-                                types="str")
+    wf.required("acl",
+                default="private",
+                tags="tfvar",
+                types="str")
 
-    workflow.parse.add_required(key="acl",
-                                default="private",
-                                tags="tfvar",
-                                types="str")
+    wf.optional("versioning",
+                tags="resource,tfvar",
+                default=None,
+                types="bool")
 
-    workflow.parse.add_optional(key="versioning",
-                                tags="resource,tfvar",
-                                default=None,
-                                types="bool")
+    wf.optional("force_destroy",
+                tags="resource,tfvar",
+                default=None,
+                types="bool")
 
-    workflow.parse.add_optional(key="force_destroy",
-                                tags="resource,tfvar",
-                                default=None,
-                                types="bool")
+    wf.optional("enable_lifecycle",
+                tags="resource,tfvar",
+                default=None,
+                types="bool")
 
-    workflow.parse.add_optional(key="enable_lifecycle",
-                                tags="resource,tfvar",
-                                default=None,
-                                types="bool")
+    wf.optional("noncurrent_version_expiration",
+                tags="resource,tfvar",
+                default=None,
+                types="int")  # Retention in days.
 
-    workflow.parse.add_optional(key="noncurrent_version_expiration",
-                                tags="resource,tfvar",
-                                default=None,
-                                types="int")  # Retention in days.
+    wf.optional("expire_days",
+                tags="resource,db,tfvar",
+                types="int")
 
-    workflow.parse.add_optional(key="expire_days",
-                                tags="resource,db,tfvar",
-                                types="int")
+    aws_default_region = wf.optional("aws_default_region",
+                                     default="eu-west-1",
+                                     tags="tfvar,db,resource,tf_exec_env",
+                                     types="str")
 
-    workflow.parse.add_optional(key="aws_default_region",
-                                default="eu-west-1",
-                                tags="tfvar,db,resource,tf_exec_env",
-                                types="str")
-
-    workflow.add_execgroup("config0-hub:::aws_storage::buckets",
-                           "tf_execgroup")
-    workflow.add_subworkflow("config0-hub:::config0_core::tf_executor")
-
-    workflow.init_variables()
-    workflow.init_execgroups()
-    workflow.init_subworkflows()
+    wf.add_execgroup("config0-hub:::aws_storage::buckets",
+                     "tf_execgroup")
+    wf.add_subworkflow("config0-hub:::config0_core::tf_executor")
 
     tf = TFConstructor(
-        workflow=workflow,
-        execgroup_name=workflow.tf_execgroup.name,
+        workflow=wf,
+        execgroup_name=wf.execgroups.tf_execgroup.name,
         provider="aws",
-        resource_name=workflow.bucket,
+        resource_name=bucket,
         resource_type="cloud_storage"
     )
 
     tf.include(values={
-        "aws_default_region": workflow.aws_default_region,
-        "bucket": workflow.bucket,
-        "s3_bucket": workflow.bucket
+        "aws_default_region": aws_default_region,
+        "bucket": bucket,
+        "s3_bucket": bucket
     })
 
     tf.include(maps={"id": "arn"})
     tf.output(keys=["arn"])
 
-    workflow.tf_executor.insert(display=True, **tf.get())
-
-    return workflow.get_results()
+    wf.workflows.tf_executor.insert(display=True, **tf.get())

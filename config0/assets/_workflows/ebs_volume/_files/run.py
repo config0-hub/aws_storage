@@ -18,10 +18,10 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 from config0_publisher.terraform import TFConstructor
 
 
-def _determine_avail_zone(workflow):
+def _determine_avail_zone(wf):
     """Use the target server's zone unless the caller supplied one."""
 
-    if workflow.get_attr("availability_zone"):
+    if wf.get_attr("availability_zone"):
         return
 
     # Prefer the instance ID over the hostname when looking up the server zone.
@@ -29,88 +29,80 @@ def _determine_avail_zone(workflow):
                "resource_type": "server"}
     match = {}
 
-    if workflow.get_attr("aws_default_region"):
-        match["region"] = workflow.aws_default_region
+    if wf.get_attr("aws_default_region"):
+        match["region"] = wf.vars.aws_default_region
 
-    if workflow.get_attr("instance_id"):
-        match["instance_id"] = workflow.instance_id
-    elif workflow.get_attr("hostname"):
-        _lookup["hostname"] = workflow.hostname
+    if wf.get_attr("instance_id"):
+        match["instance_id"] = wf.vars.instance_id
+    elif wf.get_attr("hostname"):
+        _lookup["hostname"] = wf.vars.hostname
     else:
         raise Exception("need to provide availability_zone/hostname/instance_id")
 
     if match:
         _lookup["match"] = match
 
-    server_info = list(workflow.get_resource(**_lookup))[0]
+    server_info = list(wf.get_resource(**_lookup))[0]
 
-    workflow.set_variable("availability_zone",
-                          server_info["availability_zone"],
-                          tags="tfvar",
-                          types="str")
+    wf.set_variable("availability_zone",
+                    server_info["availability_zone"],
+                    tags="tfvar",
+                    types="str")
 
     return
 
 
-def run(workflowargs):
+def run(wf):
     """Declare an encrypted EBS volume in the supplied or inferred zone."""
-    workflow = newWorkflow(workflowargs)
+    volume_name = wf.required("volume_name",
+                              tags="tfvar,db",
+                              types="str")
 
-    workflow.parse.add_required(key="volume_name",
-                                tags="tfvar,db",
-                                types="str")
+    wf.required("volume_size",
+                default=10,
+                tags="tfvar,db",
+                types="int")
 
-    workflow.parse.add_required(key="volume_size",
-                                default=10,
-                                tags="tfvar,db",
-                                types="int")
+    wf.optional("availability_zone",
+                default="null",
+                tags="tfvar,db",
+                types="str")
 
-    workflow.parse.add_optional(key="availability_zone",
-                                default="null",
-                                tags="tfvar,db",
-                                types="str")
+    wf.optional("hostname",
+                default="null",
+                types="str")
 
-    workflow.parse.add_optional(key="hostname",
-                                default="null",
-                                types="str")
+    wf.optional("instance_id",
+                default="null",
+                types="str")
 
-    workflow.parse.add_optional(key="instance_id",
-                                default="null",
-                                types="str")
+    aws_default_region = wf.optional("aws_default_region",
+                                     default="eu-west-1",
+                                     tags="tfvar,db,resource,tf_exec_env",
+                                     types="str")
 
-    workflow.parse.add_optional(key="aws_default_region",
-                                default="eu-west-1",
-                                tags="tfvar,db,resource,tf_exec_env",
-                                types="str")
+    wf.add_execgroup("config0-hub:::aws_storage::ebs_volume",
+                     "tf_execgroup")
+    wf.add_subworkflow("config0-hub:::config0_core::tf_executor")
 
-    workflow.add_execgroup("config0-hub:::aws_storage::ebs_volume",
-                           "tf_execgroup")
-    workflow.add_subworkflow("config0-hub:::config0_core::tf_executor")
+    _determine_avail_zone(wf)
 
-    workflow.init_variables()
-    workflow.init_execgroups()
-    workflow.init_subworkflows()
-
-    _determine_avail_zone(workflow)
-
-    if not workflow.get_attr("availability_zone"):
-        workflow.logger.error(f"availability zone: {workflow.availability_zone}")
+    if not wf.get_attr("availability_zone"):
+        wf.logger.error(f"availability zone: {wf.vars.availability_zone}")
         raise Exception("cannot determine availability zone")
 
     tf = TFConstructor(
-        workflow=workflow,
-        execgroup_name=workflow.tf_execgroup.name,
+        workflow=wf,
+        execgroup_name=wf.execgroups.tf_execgroup.name,
         provider="aws",
-        resource_name=workflow.volume_name,
+        resource_name=volume_name,
         resource_type="ebs_volume"
     )
 
     tf.include(values={
-        "aws_default_region": workflow.aws_default_region
+        "aws_default_region": aws_default_region
     })
 
     tf.output(keys=["volume_id"])
 
-    workflow.tf_executor.insert(display=True, **tf.get())
-
-    return workflow.get_results()
+    wf.workflows.tf_executor.insert(display=True, **tf.get())

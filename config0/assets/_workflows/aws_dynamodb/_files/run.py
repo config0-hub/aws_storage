@@ -18,48 +18,42 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 from config0_publisher.terraform import TFConstructor
 
 
-def run(workflowargs):
+def run(wf):
     """Declare a DynamoDB table with a string partition key and expire_at TTL."""
-    workflow = newWorkflow(workflowargs)
-
-    workflow.parse.add_required(key="dynamodb_name",
+    dynamodb_name = wf.required("dynamodb_name",
                                 tags="resource,tf_exec_env,db,tfvar",
                                 types="str")
 
-    workflow.parse.add_optional(key="hash_key",
-                                default="_id",
-                                tags="resource,db,tfvar",
-                                types="str")
+    wf.optional("hash_key",
+                default="_id",
+                tags="resource,db,tfvar",
+                types="str")
 
-    workflow.parse.add_optional(key="billing_mode",
-                                default="PAY_PER_REQUEST",
-                                tags="resource,db,tfvar",
-                                types="str")
+    wf.optional("billing_mode",
+                default="PAY_PER_REQUEST",
+                tags="resource,db,tfvar",
+                types="str")
 
-    workflow.parse.add_optional(key="aws_default_region",
-                                default="eu-west-1",
-                                tags="tfvar,db,resource,tf_exec_env",
-                                types="str")
+    aws_default_region = wf.optional("aws_default_region",
+                                     default="eu-west-1",
+                                     tags="tfvar,db,resource,tf_exec_env",
+                                     types="str")
 
-    workflow.add_execgroup("config0-hub:::aws_storage::dynamodb",
-                           "tf_execgroup")
-    workflow.add_subworkflow("config0-hub:::config0_core::tf_executor")
-
-    workflow.init_variables()
-    workflow.init_execgroups()
-    workflow.init_subworkflows()
+    wf.add_execgroup("config0-hub:::aws_storage::dynamodb",
+                     "tf_execgroup")
+    wf.add_subworkflow("config0-hub:::config0_core::tf_executor")
 
     tf = TFConstructor(
-        workflow=workflow,
-        execgroup_name=workflow.tf_execgroup.name,
+        workflow=wf,
+        execgroup_name=wf.execgroups.tf_execgroup.name,
         provider="aws",
-        resource_name=workflow.dynamodb_name,
+        resource_name=dynamodb_name,
         resource_type="aws_dynamodb"
     )
 
     tf.include(values={
-        "aws_default_region": workflow.aws_default_region,
-        "dynamodb_table": workflow.dynamodb_name
+        "aws_default_region": aws_default_region,
+        "dynamodb_table": dynamodb_name
     })
 
     tf.include(maps={"id": "arn"})
@@ -68,6 +62,4 @@ def run(workflowargs):
                     "arn",
                     "hash_key"])
 
-    workflow.tf_executor.insert(display=True, **tf.get())
-
-    return workflow.get_results()
+    wf.workflows.tf_executor.insert(display=True, **tf.get())

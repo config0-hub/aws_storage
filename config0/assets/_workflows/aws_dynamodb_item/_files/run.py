@@ -18,48 +18,40 @@
 from config0_publisher.terraform import TFConstructor
 
 
-def run(workflowargs):
+def run(wf):
     """Pass a base64-encoded item to the execgroup, which decodes it before writing to DynamoDB."""
-    workflow = newWorkflow(workflowargs)
+    table_name = wf.required("table_name",
+                             tags="tfvar,db",
+                             types="str")
 
-    workflow.parse.add_required(key="table_name",
-                                tags="tfvar,db",
-                                types="str")
+    wf.required("item_hash",
+                tags="tfvar",
+                types="str")
 
-    workflow.parse.add_required(key="item_hash",
-                                tags="tfvar",
-                                types="str")
+    wf.optional("hash_key",
+                default="_id",
+                tags="tfvar",
+                types="str")
 
-    workflow.parse.add_optional(key="hash_key",
-                                default="_id",
-                                tags="tfvar",
-                                types="str")
+    aws_default_region = wf.optional("aws_default_region",
+                                     default="eu-west-1",
+                                     tags="tfvar,db,resource,tf_exec_env",
+                                     types="str")
 
-    workflow.parse.add_optional(key="aws_default_region",
-                                default="eu-west-1",
-                                tags="tfvar,db,resource,tf_exec_env",
-                                types="str")
-
-    workflow.add_execgroup("config0-hub:::aws_storage::dynamodb_item",
-                           "tf_execgroup")
-    workflow.add_subworkflow("config0-hub:::config0_core::tf_executor")
-
-    workflow.init_variables()
-    workflow.init_execgroups()
-    workflow.init_subworkflows()
+    wf.add_execgroup("config0-hub:::aws_storage::dynamodb_item",
+                     "tf_execgroup")
+    wf.add_subworkflow("config0-hub:::config0_core::tf_executor")
 
     tf = TFConstructor(
-        workflow=workflow,
-        execgroup_name=workflow.tf_execgroup.name,
+        workflow=wf,
+        execgroup_name=wf.execgroups.tf_execgroup.name,
         provider="aws",
-        resource_name=f"{workflow.table_name}-{workflow.schedule_id}",
+        resource_name=f"{table_name}-{wf.schedule_id}",
         resource_type="db_item"
     )
 
     tf.include(values={
-        "aws_default_region": workflow.aws_default_region
+        "aws_default_region": aws_default_region
     })
 
-    workflow.tf_executor.insert(display=True, **tf.get())
-
-    return workflow.get_results()
+    wf.workflows.tf_executor.insert(display=True, **tf.get())
