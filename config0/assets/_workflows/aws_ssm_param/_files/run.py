@@ -66,7 +66,6 @@ def run(wf):
 
     tf.include(values={
         "aws_default_region": aws_default_region,
-        "ssm_name": wf.vars.ssm_key,
         "ssm_key": wf.vars.ssm_key
     })
 
